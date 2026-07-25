@@ -1,5 +1,17 @@
 # @tanstack-isomorphic-form/react
 
+## 1.0.0
+
+### Major Changes
+
+- 79ab693: Rename the exported `FormActionPanic` error to `FormActionPanicError`.
+
+### Patch Changes
+
+- Updated dependencies [79ab693]
+- Updated dependencies [79ab693]
+  - @tanstack-isomorphic-form/core@1.0.0
+
 ## 0.2.2
 
 ### Patch Changes
