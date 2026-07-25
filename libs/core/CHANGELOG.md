@@ -1,5 +1,15 @@
 # @tanstack-isomorphic-form/core
 
+## 1.0.0
+
+### Major Changes
+
+- 79ab693: Rename the exported `FormActionPanic` error to `FormActionPanicError`.
+
+### Minor Changes
+
+- 79ab693: Require `createFormLoader` callers to provide a submitted-form-data reader, and export `createSubmittedFormDataReader` for creating server and client readers from a request accessor.
+
 ## 0.2.2
 
 ### Patch Changes
