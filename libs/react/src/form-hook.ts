@@ -1,6 +1,6 @@
 import {
   type FormAction,
-  FormActionPanic,
+  FormActionPanicError,
   type FormActionState,
   type InferFormActionError,
   type InferFormActionResult,
@@ -40,7 +40,7 @@ type IsomorphicFormHookOptions<
   TActionFn extends FormAction<TSchema>,
 > = {
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
-  onError?: ((error: InferFormActionError<TActionFn> | FormActionPanic) => void) | undefined;
+  onError?: ((error: InferFormActionError<TActionFn> | FormActionPanicError) => void) | undefined;
   onSuccess?: ((result: InferFormActionResult<TActionFn>) => void) | undefined;
 };
 
@@ -92,7 +92,7 @@ const useIsomorphicForm = <
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   formDataExtractor: FormDataExtractor<TSchema>;
   onError?:
-    | ((error: InferFormActionError<TActionFn> | FormActionPanic) => void | Promise<void>)
+    | ((error: InferFormActionError<TActionFn> | FormActionPanicError) => void | Promise<void>)
     | undefined;
   onSuccess?: ((result: InferFormActionResult<TActionFn>) => void | Promise<void>) | undefined;
   returnedValueSanitizer?: ValueSanitizer<TSchema> | undefined;
@@ -153,7 +153,7 @@ const useIsomorphicForm = <
         return navigate(error.options);
       }
 
-      const panic = new FormActionPanic(error instanceof Error ? error.message : undefined, {
+      const panic = new FormActionPanicError(error instanceof Error ? error.message : undefined, {
         cause: error,
       });
 

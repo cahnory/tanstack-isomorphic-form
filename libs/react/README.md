@@ -13,7 +13,7 @@ Progressively enhanced forms for `@tanstack/react-start`.
 - [API](#api)
   - [`createIsomorphicForm(options)`](#createisomorphicformoptions)
   - [`redirectAfterAction(options)`](#redirectafteractionoptions)
-  - [`FormActionPanic`](#formactionpanic)
+  - [`FormActionPanicError`](#formactionpanicerror)
   - [Options](#options)
   - [`useIsomorphicForm(loaderData)`](#useisomorphicformloaderdata)
   - [`formState`](#formstate)
@@ -32,7 +32,7 @@ pnpm add @tanstack-isomorphic-form/react
 
 - `createIsomorphicForm`
 - `redirectAfterAction`
-- `FormActionPanic`
+- `FormActionPanicError`
 
 ## Example
 
@@ -146,7 +146,7 @@ Creates a form definition and returns:
 
 Helper for returning a redirect from your action while preserving the form action result shape.
 
-### `FormActionPanic`
+### `FormActionPanicError`
 
 Represents an unexpected exception thrown while running the form action or loader flow.
 
@@ -209,7 +209,7 @@ There are two error channels:
 - schema errors: validation failed before your action ran
 - form errors: your action returned `ok: false` or threw unexpectedly
 
-Unexpected thrown errors are wrapped as `FormActionPanic`.
+Unexpected thrown errors are wrapped as `FormActionPanicError`.
 
 ## Repository
 

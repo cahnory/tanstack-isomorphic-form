@@ -7,11 +7,52 @@
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
-    "perf": "warn"
+    "perf": "warn",
+    "style": "warn"
   },
+  "ignorePatterns": ["**/dist/**"],
   "options": {
     "reportUnusedDisableDirectives": "error",
     "typeAware": true,
     "typeCheck": true
+  },
+  "rules": {
+    "capitalized-comments": "off",
+    "id-length": [
+      "warn",
+      {
+        "checkGeneric": false
+      }
+    ],
+    "max-lines": "off",
+    "max-lines-per-function": "off",
+    "max-statements": "off",
+    "new-cap": [
+      "warn",
+      {
+        "capIsNew": false
+      }
+    ],
+    "no-duplicate-imports": [
+      "warn",
+      {
+        "allowSeparateTypeImports": true
+      }
+    ],
+    "no-magic-numbers": "off",
+    "no-ternary": "off",
+    "sort-imports": "off",
+    "typescript/consistent-type-definitions": ["warn", "type"],
+    "typescript/consistent-type-imports": [
+      "warn",
+      {
+        "fixStyle": "separate-type-imports",
+        "prefer": "type-imports"
+      }
+    ],
+    "typescript/no-unnecessary-type-parameters": ["off"],
+    "unicorn/filename-case": "off",
+    "unicorn/max-nested-calls": "off",
+    "unicorn/no-await-expression-member": "off"
   }
 }

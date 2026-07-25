@@ -1,8 +1,10 @@
 import { isRedirect, redirect } from "@tanstack/router-core";
 
+import type { FormState } from "./form-state.ts";
+
 import {
   type FormAction,
-  FormActionPanic,
+  FormActionPanicError,
   type InferFormActionError,
   type InferFormActionResult,
   type ValueSanitizer,
@@ -13,7 +15,6 @@ import {
   type FormDataSchema,
   type InferFormDataSchemaExtract,
 } from "./form-data-extractor.ts";
-import type { FormState } from "./form-state.ts";
 
 export type FormLoader<TSchema extends FormDataSchema, TActionFn extends FormAction<TSchema>> = <
   const TActionUrl extends string,
@@ -36,7 +37,7 @@ export type FormLoaderReturn<
   state: FormState<
     TSchema,
     InferFormActionResult<TActionFn>,
-    InferFormActionError<TActionFn> | FormActionPanic
+    InferFormActionError<TActionFn> | FormActionPanicError
   >;
 }>;
 
@@ -139,7 +140,7 @@ const handleRouteLoad = async <
       actionUrl,
       state: {
         error: {
-          form: new FormActionPanic(error instanceof Error ? error.message : undefined, {
+          form: new FormActionPanicError(error instanceof Error ? error.message : undefined, {
             cause: error,
           }),
           schema: undefined,
@@ -157,6 +158,7 @@ export const createSubmittedFormDataReader = (
   server: SubmittedFormDataReader<Promise<FormData | undefined>>;
   client: SubmittedFormDataReader<undefined>;
 } => ({
+  client: () => undefined,
   server: async () => {
     const request = getRequest();
 
@@ -166,5 +168,4 @@ export const createSubmittedFormDataReader = (
 
     return undefined;
   },
-  client: () => undefined,
 });

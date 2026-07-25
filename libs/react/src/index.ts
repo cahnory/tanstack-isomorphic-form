@@ -1,6 +1,6 @@
 export {
   type FormState,
-  FormActionPanic,
+  FormActionPanicError,
   redirectAfterAction,
 } from "@tanstack-isomorphic-form/core";
 
