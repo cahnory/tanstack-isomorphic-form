@@ -26,7 +26,7 @@ Today, the available package is:
 - [Shared API](#shared-api)
   - [`createIsomorphicForm(options)`](#createisomorphicformoptions)
   - [`redirectAfterAction(options)`](#redirectafteractionoptions)
-  - [`FormActionPanic`](#formactionpanic)
+  - [`FormActionPanicError`](#formactionpanicerror)
   - [Common Options](#common-options)
   - [Shared Loader Result](#shared-loader-result)
 - [Package Documentation](#package-documentation)
@@ -175,7 +175,7 @@ For example:
 
 Helper for returning a redirect from your action while preserving the form action result shape.
 
-### `FormActionPanic`
+### `FormActionPanicError`
 
 Represents an unexpected exception thrown while running the form action or loader flow.
 
@@ -216,7 +216,7 @@ Examples:
 - `address.street`
 - `items[0].label`
 
-Unexpected thrown errors are wrapped as `FormActionPanic`.
+Unexpected thrown errors are wrapped as `FormActionPanicError`.
 
 ## Package Documentation
 

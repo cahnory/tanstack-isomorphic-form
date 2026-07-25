@@ -40,8 +40,8 @@ type RedirectOptions<
   TMaskTo extends string = ".",
 > = ToOptions<RegisteredRouter, TFrom, TTo, TMaskFrom, TMaskTo>;
 
-export class FormActionPanic extends Error {
-  override name = "FormActionPanic";
+export class FormActionPanicError extends Error {
+  override name = "FormActionPanicError";
 }
 
 export type FormActionState<
@@ -50,7 +50,7 @@ export type FormActionState<
 > = FormState<
   TSchema,
   InferFormActionResult<TFormAction>,
-  InferFormActionError<TFormAction> | FormActionPanic
+  InferFormActionError<TFormAction> | FormActionPanicError
 >;
 
 export type InferFormActionResult<THandler extends FormAction<any>> = Awaited<
@@ -130,8 +130,8 @@ export const runFormAction = async <
     redirect: "redirect" in handlerResult ? handlerResult.redirect : undefined,
     state: {
       error: {
-        schema: undefined,
         form: "error" in handlerResult ? handlerResult.error : undefined,
+        schema: undefined,
       },
       status: "error",
       values: sanitizedValues,
