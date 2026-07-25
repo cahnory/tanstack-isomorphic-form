@@ -6,9 +6,20 @@ import type {
   InferFormDataSchemaExtract,
   ValueSanitizer,
 } from "@tanstack-isomorphic-form/core";
-import { createFormDataExtractor, createFormLoader } from "@tanstack-isomorphic-form/core";
+import {
+  createFormDataExtractor,
+  createFormLoader,
+  createSubmittedFormDataReader,
+} from "@tanstack-isomorphic-form/core";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 
 import { createIsomorphicFormHook, type IsomorphicFormHook } from "./form-hook.ts";
+
+const formDataReader = createSubmittedFormDataReader(getRequest);
+const submittedFormDataReader = createIsomorphicFn()
+  .server(formDataReader.server)
+  .client(formDataReader.client);
 
 export const createIsomorphicForm = <
   const TSchema extends FormDataSchema,
@@ -38,6 +49,7 @@ export const createIsomorphicForm = <
       formDataExtractor,
       returnedValueSanitizer,
       schema,
+      submittedFormDataReader,
     }),
     useIsomorphicForm: createIsomorphicFormHook({
       actionFn,

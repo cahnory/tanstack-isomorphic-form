@@ -10,7 +10,7 @@ export {
   type InferFormDataSchemaExtract,
 } from "./form-data-extractor.ts";
 
-export { createFormLoader } from "./form-loader.ts";
+export { createFormLoader, createSubmittedFormDataReader } from "./form-loader.ts";
 
 export { FormActionPanic, redirectAfterAction, runFormAction } from "./form-action.ts";
 

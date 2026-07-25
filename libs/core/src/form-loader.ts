@@ -1,5 +1,3 @@
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { isRedirect, redirect } from "@tanstack/router-core";
 
 import {
@@ -42,6 +40,13 @@ export type FormLoaderReturn<
   >;
 }>;
 
+type SubmittedFormData = FormData | undefined;
+type SubmittedFormDataReader<
+  TReturn extends SubmittedFormData | Promise<SubmittedFormData> =
+    | SubmittedFormData
+    | Promise<SubmittedFormData>,
+> = () => TReturn;
+
 export const createFormLoader =
   <const TSchema extends FormDataSchema, const TActionFn extends FormAction<TSchema>>({
     defaultValues,
@@ -49,12 +54,14 @@ export const createFormLoader =
     actionFn,
     returnedValueSanitizer,
     schema,
+    submittedFormDataReader,
   }: {
     defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
     formDataExtractor: FormDataExtractor<TSchema>;
     schema: TSchema;
     returnedValueSanitizer?: ValueSanitizer<TSchema> | undefined;
     actionFn: TActionFn;
+    submittedFormDataReader: SubmittedFormDataReader;
   }): FormLoader<TSchema, TActionFn> =>
   async <const TActionUrl extends string>(
     loaderOptions: FormLoaderOptions<TActionUrl>,
@@ -67,6 +74,7 @@ export const createFormLoader =
       formDataExtractor,
       returnedValueSanitizer,
       schema,
+      submittedFormDataReader,
     });
 
 const handleRouteLoad = async <
@@ -80,6 +88,7 @@ const handleRouteLoad = async <
   actionFn,
   returnedValueSanitizer,
   schema,
+  submittedFormDataReader,
 }: {
   actionUrl: TActionUrl;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
@@ -87,8 +96,9 @@ const handleRouteLoad = async <
   actionFn: TActionFn;
   returnedValueSanitizer?: ValueSanitizer<TSchema> | undefined;
   schema: TSchema;
+  submittedFormDataReader: SubmittedFormDataReader;
 }): FormLoaderReturn<TSchema, TActionFn, TActionUrl> => {
-  const formData = await readSubmittedFormData();
+  const formData = await submittedFormDataReader();
 
   if (!formData) {
     return {
@@ -141,8 +151,13 @@ const handleRouteLoad = async <
   }
 };
 
-const readSubmittedFormData = createIsomorphicFn()
-  .server(async () => {
+export const createSubmittedFormDataReader = (
+  getRequest: () => Request,
+): {
+  server: SubmittedFormDataReader<Promise<FormData | undefined>>;
+  client: SubmittedFormDataReader<undefined>;
+} => ({
+  server: async () => {
     const request = getRequest();
 
     if (request.method === "POST") {
@@ -150,5 +165,6 @@ const readSubmittedFormData = createIsomorphicFn()
     }
 
     return undefined;
-  })
-  .client(() => {});
+  },
+  client: () => undefined,
+});
