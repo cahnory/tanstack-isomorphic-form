@@ -1,5 +1,16 @@
 # @tanstack-isomorphic-form/react
 
+## 1.1.0
+
+### Minor Changes
+
+- 968a211: Validate React `redirectAfterAction` destinations against the registered router.
+
+### Patch Changes
+
+- Updated dependencies [968a211]
+  - @tanstack-isomorphic-form/core@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
