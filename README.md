@@ -174,6 +174,8 @@ For example:
 ### `redirectAfterAction(options)`
 
 Helper for returning a redirect from your action while preserving the form action result shape.
+When imported from `@tanstack-isomorphic-form/react`, the destination is validated
+against your app's registered TanStack Router at compile time.
 
 ### `FormActionPanicError`
 

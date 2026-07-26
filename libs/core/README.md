@@ -16,6 +16,7 @@ pnpm add @tanstack-isomorphic-form/core
 - `createFormLoader`
 - `runFormAction`
 - `redirectAfterAction`
+- `RedirectAfterActionReturn`
 - `FormActionPanicError`
 
 ## Repository

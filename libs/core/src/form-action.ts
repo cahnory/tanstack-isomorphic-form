@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-import type { RegisteredRouter, ToOptions } from "@tanstack/router-core";
+import type { RedirectOptions } from "@tanstack/router-core";
 
 import type {
   FormDataExtractor,
@@ -32,13 +32,6 @@ export type FormAction<
 > = (options: {
   data: StandardSchemaV1.InferOutput<TSchema>;
 }) => Promise<FormActionResponseWithRedirection<TResult, TError, TRedirect>>;
-
-type RedirectOptions<
-  TFrom extends string = string,
-  TTo extends string | undefined = undefined,
-  TMaskFrom extends string = TFrom,
-  TMaskTo extends string = ".",
-> = ToOptions<RegisteredRouter, TFrom, TTo, TMaskFrom, TMaskTo>;
 
 export class FormActionPanicError extends Error {
   override name = "FormActionPanicError";
@@ -139,14 +132,15 @@ export const runFormAction = async <
   };
 };
 
-type RedirectAfterActionReturn<T extends (RedirectOptions & FormActionResponse) | RedirectOptions> =
-  {
-    redirect: Omit<T, "ok" | "result" | "error">;
-  } & {
-    ok: T extends { ok: infer IOk } ? IOk : true;
-    result: T & { ok?: true } extends { result: infer IResult } ? IResult : undefined;
-    error: T & { ok: false } extends { error: infer IError } ? IError : undefined;
-  };
+export type RedirectAfterActionReturn<
+  T extends (RedirectOptions & FormActionResponse) | RedirectOptions,
+> = {
+  redirect: Omit<T, "ok" | "result" | "error">;
+} & {
+  ok: T extends { ok: infer IOk } ? IOk : true;
+  result: T & { ok?: true } extends { result: infer IResult } ? IResult : undefined;
+  error: T & { ok: false } extends { error: infer IError } ? IError : undefined;
+};
 
 type RedirectAfterAction = {
   <const TRedirect extends RedirectOptions>(
@@ -157,8 +151,10 @@ type RedirectAfterAction = {
   ): RedirectAfterActionReturn<TRedirect & FormActionResponse<TResult, TError>>;
 };
 
-export const redirectAfterAction: RedirectAfterAction = (
-  options: RedirectOptions | (RedirectOptions & FormActionResponse),
+export const redirectAfterAction: RedirectAfterAction = <
+  const TOptions extends RedirectOptions | (RedirectOptions & FormActionResponse),
+>(
+  options: TOptions,
 ) => {
   if (!("ok" in options)) {
     return {

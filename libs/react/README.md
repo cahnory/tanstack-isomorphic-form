@@ -15,7 +15,7 @@ Progressively enhanced forms for `@tanstack/react-start`.
   - [`redirectAfterAction(options)`](#redirectafteractionoptions)
   - [`FormActionPanicError`](#formactionpanicerror)
   - [Options](#options)
-  - [`useIsomorphicForm(loaderData)`](#useisomorphicformloaderdata)
+  - [`useIsomorphicForm(loaderData, options?)`](#useisomorphicformloaderdata-options)
   - [`formState`](#formstate)
 - [Form Field Naming](#form-field-naming)
 - [Error Handling](#error-handling)
@@ -144,7 +144,13 @@ Creates a form definition and returns:
 
 ### `redirectAfterAction(options)`
 
-Helper for returning a redirect from your action while preserving the form action result shape.
+Creates a form action response that redirects after completion while preserving the
+form action result shape. Its destination is validated at compile time against your
+app's globally registered TanStack Router.
+
+```ts
+return redirectAfterAction({ to: "/todos" });
+```
 
 ### `FormActionPanicError`
 
