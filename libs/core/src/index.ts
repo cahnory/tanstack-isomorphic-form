@@ -12,7 +12,12 @@ export {
 
 export { createFormLoader, createSubmittedFormDataReader } from "./form-loader.ts";
 
-export { FormActionPanicError, redirectAfterAction, runFormAction } from "./form-action.ts";
+export {
+  type RedirectAfterActionReturn,
+  FormActionPanicError,
+  redirectAfterAction,
+  runFormAction,
+} from "./form-action.ts";
 
 export type {
   FormAction,
