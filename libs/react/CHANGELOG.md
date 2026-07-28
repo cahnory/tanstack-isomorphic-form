@@ -1,5 +1,16 @@
 # @tanstack-isomorphic-form/react
 
+## 1.2.0
+
+### Minor Changes
+
+- 560251f: Add multipart form encoding for schemas containing binary files. `createFormDataExtractor` now accepts a generated JSON Schema; use `jsonSchemaFromStandardSchema` to convert a Standard Schema first.
+
+### Patch Changes
+
+- Updated dependencies [560251f]
+  - @tanstack-isomorphic-form/core@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
