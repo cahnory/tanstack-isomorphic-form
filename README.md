@@ -42,6 +42,7 @@ Today, the available package is:
 - One form flow for server submission and client enhancement
 - Shared form contract across framework-specific packages
 - Typed values inferred from your schema
+- Automatic multipart encoding for forms with binary file fields
 - Schema errors and form-level errors exposed separately
 - Redirect support after submit
 

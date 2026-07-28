@@ -11,6 +11,8 @@ import {
   createFormDataExtractor,
   createFormLoader,
   createSubmittedFormDataReader,
+  jsonSchemaFromStandardSchema,
+  jsonSchemaIncludesBinaryFile,
 } from "@tanstack-isomorphic-form/core";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -41,7 +43,8 @@ export const createIsomorphicForm = <
   loader: FormLoader<TSchema, TActionFn>;
   useIsomorphicForm: IsomorphicFormHook<TSchema, TActionFn>;
 } => {
-  const formDataExtractor = createFormDataExtractor(schema, formDataOptions);
+  const jsonSchema = jsonSchemaFromStandardSchema(schema);
+  const formDataExtractor = createFormDataExtractor(jsonSchema, formDataOptions);
 
   return {
     loader: createFormLoader({
@@ -54,6 +57,9 @@ export const createIsomorphicForm = <
     }),
     useIsomorphicForm: createIsomorphicFormHook({
       actionFn,
+      enctype: jsonSchemaIncludesBinaryFile(jsonSchema)
+        ? "multipart/form-data"
+        : "application/x-www-form-urlencoded",
       formDataExtractor,
       returnedValueSanitizer,
       schema,

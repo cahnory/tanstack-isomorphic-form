@@ -22,6 +22,8 @@ export type IsomorphicFormHook<
   options?: IsomorphicFormHookOptions<TSchema, TActionFn>,
 ) => IsomorphicFormHookReturn<TSchema, TActionFn, TActionUrl>;
 
+type IsomorphicFormHookEnctype = "application/x-www-form-urlencoded" | "multipart/form-data";
+
 type IsomorphicFormHookReturn<
   TSchema extends FormDataSchema,
   TActionFn extends FormAction<TSchema>,
@@ -29,6 +31,7 @@ type IsomorphicFormHookReturn<
 > = {
   formProps: {
     action: TActionUrl;
+    enctype?: IsomorphicFormHookEnctype | undefined;
     method: "post";
     onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
   };
@@ -50,11 +53,13 @@ export const createIsomorphicFormHook =
     actionFn,
     returnedValueSanitizer,
     schema,
+    enctype,
   }: {
     formDataExtractor: FormDataExtractor<TSchema>;
     schema: TSchema;
     returnedValueSanitizer?: ValueSanitizer<TSchema> | undefined;
     actionFn: TActionFn;
+    enctype?: IsomorphicFormHookEnctype;
   }): IsomorphicFormHook<TSchema, TActionFn> =>
   <const TActionUrl extends string>(
     { actionUrl, state }: Awaited<FormLoaderReturn<TSchema, TActionFn, TActionUrl>>,
@@ -64,6 +69,7 @@ export const createIsomorphicFormHook =
       actionFn,
       actionUrl,
       defaultValues,
+      enctype,
       formDataExtractor,
       onError,
       onSuccess,
@@ -80,6 +86,7 @@ const useIsomorphicForm = <
   actionFn,
   actionUrl,
   defaultValues,
+  enctype,
   formDataExtractor,
   onError,
   onSuccess,
@@ -90,6 +97,7 @@ const useIsomorphicForm = <
   actionFn: TActionFn;
   actionUrl: TActionUrl;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
+  enctype?: IsomorphicFormHookEnctype | undefined;
   formDataExtractor: FormDataExtractor<TSchema>;
   onError?:
     | ((error: InferFormActionError<TActionFn> | FormActionPanicError) => void | Promise<void>)
@@ -172,6 +180,7 @@ const useIsomorphicForm = <
   return {
     formProps: {
       action: actionUrl,
+      enctype,
       method: "post",
       onSubmit,
     },

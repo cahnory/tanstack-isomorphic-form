@@ -1,3 +1,5 @@
+export { jsonSchemaFromStandardSchema, jsonSchemaIncludesBinaryFile } from "./json-schema.ts";
+
 export type { FormLoader, FormLoaderReturn } from "./form-loader.ts";
 
 export type { FormDataExtractor } from "./form-data-extractor.ts";
