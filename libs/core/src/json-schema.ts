@@ -1,9 +1,15 @@
-export type JSONSchema =
+import type { StandardJSONSchemaV1 } from "@standard-schema/spec";
+
+declare const StandardSchema: unique symbol;
+
+export type JSONSchema<TStandardSchema extends StandardJSONSchemaV1 = any> =
   | boolean
   | ObjectJSONSchema
   | ArrayJSONSchema
   | LeafJSONSchema
-  | UnionJSONSchema;
+  | (UnionJSONSchema & {
+      [StandardSchema]?: TStandardSchema;
+    });
 
 export type ObjectJSONSchema = {
   type: "object";
@@ -16,18 +22,19 @@ export type ArrayJSONSchema = {
   prefixItems?: readonly JSONSchema[];
 };
 
-export type UnionJSONSchema = {
+type UnionJSONSchema = {
   type?: undefined;
   oneOf?: readonly JSONSchema[];
   anyOf?: readonly JSONSchema[];
   const?: unknown;
 };
 
-export type LeafJSONSchema = {
+type LeafJSONSchema = {
   type?: "string" | "number" | "integer" | "boolean" | "null";
+  format?: string;
 };
 
-export const isJsonSchema = (jsonSchema: unknown): jsonSchema is JSONSchema =>
+const isJsonSchema = (jsonSchema: unknown): jsonSchema is JSONSchema =>
   typeof jsonSchema === "boolean" ||
   isObjectJSONSchema(jsonSchema) ||
   isArrayJSONSchema(jsonSchema) ||
@@ -62,3 +69,49 @@ const isLeafJSONSchema = (jsonSchema: unknown): jsonSchema is LeafJSONSchema =>
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+export const jsonSchemaFromStandardSchema = <const TStandardSchema extends StandardJSONSchemaV1>(
+  schema: TStandardSchema,
+  { target, ...options }: StandardJSONSchemaV1.Options = { target: "draft-2020-12" },
+): JSONSchema<TStandardSchema> => {
+  const jsonSchema = schema["~standard"].jsonSchema.input({ target, ...options });
+
+  if (!isJsonSchema(jsonSchema)) {
+    throw new Error("UNSUPPORTED_JSON_SCHEMA");
+  }
+
+  return jsonSchema;
+};
+
+export const jsonSchemaIncludesBinaryFile = <const TJSONSchema extends JSONSchema>(
+  jsonSchema: TJSONSchema,
+): boolean => {
+  const visit = (schema: JSONSchema): boolean => {
+    if (typeof schema === "boolean") {
+      return false;
+    }
+
+    if ((schema as Record<string, unknown>).format === "binary") {
+      return true;
+    }
+
+    if (schema.type === "object") {
+      return Object.values(schema.properties ?? {}).some(visit);
+    }
+
+    if (schema.type === "array") {
+      return [
+        ...(Array.isArray(schema.items) ? schema.items : [schema.items]),
+        ...(schema.prefixItems ?? []),
+      ].some((item) => item !== undefined && visit(item));
+    }
+
+    if (isUnionJSONSchema(schema)) {
+      return [...(schema.oneOf ?? []), ...(schema.anyOf ?? [])].some(visit);
+    }
+
+    return false;
+  };
+
+  return visit(jsonSchema);
+};

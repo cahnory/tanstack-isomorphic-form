@@ -6,12 +6,7 @@ import {
   type UnfoldFormDataValue,
   unfoldFormData,
 } from "./form-data-unfolder.ts";
-import {
-  type ArrayJSONSchema,
-  type JSONSchema,
-  type ObjectJSONSchema,
-  isJsonSchema,
-} from "./json-schema.ts";
+import { type ArrayJSONSchema, type JSONSchema, type ObjectJSONSchema } from "./json-schema.ts";
 
 type FormDataExtractValue = FormDataEntryValue | readonly FormDataExtractValue[] | FormDataExtract;
 
@@ -38,15 +33,9 @@ export type FormDataExtractor<TSchema extends FormDataSchema = FormDataSchema> =
 ) => InferFormDataSchemaExtract<TSchema>;
 
 export const createFormDataExtractor = <const TSchema extends FormDataSchema>(
-  schema: TSchema,
+  jsonSchema: JSONSchema<TSchema>,
   options?: FormDataToObjectOptions,
 ): FormDataExtractor<TSchema> => {
-  const jsonSchema = schema["~standard"].jsonSchema.input({ target: "draft-2020-12" });
-
-  if (!isJsonSchema(jsonSchema)) {
-    throw new Error("INVALID_JSON_SCHEMA");
-  }
-
   if (typeof jsonSchema !== "object" || jsonSchema.type !== "object") {
     throw new Error("EXPECTED_OBJECT_JSON_SCHEMA");
   }
