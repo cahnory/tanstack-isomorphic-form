@@ -1,5 +1,5 @@
 ---
-"@tanstack-isomorphic-form/core": minor
+"@tanstack-isomorphic-form/core": major
 "@tanstack-isomorphic-form/react": major
 ---
 
