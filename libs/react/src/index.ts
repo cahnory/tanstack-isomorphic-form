@@ -3,6 +3,7 @@ export {
   type FormIdentity,
   type FormState,
   FormActionPanicError,
+  formActionValidator,
   searchParamIdentity,
 } from "@tanstack-isomorphic-form/core";
 

@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import { createIsomorphicForm, searchParamIdentity } from "@tanstack-isomorphic-form/react";
+import {
+  createIsomorphicForm,
+  searchParamIdentity,
+  formActionValidator,
+} from "@tanstack-isomorphic-form/react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -9,8 +13,8 @@ import { Status } from "../form-ui.tsx";
 
 const newsletterSchema = z.object({ newsletterEmail: z.email() });
 
-const subscribeAction = createServerFn({ method: "POST" })
-  .validator(newsletterSchema)
+const subscribeAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(newsletterSchema))
   .handler(async ({ data }) => ({ ok: true, result: data.newsletterEmail }));
 
 // Loaded by the layout route: it shares every request with the forms of the child routes.

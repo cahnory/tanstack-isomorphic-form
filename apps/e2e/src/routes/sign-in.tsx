@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import { createIsomorphicForm, redirectAfterAction } from "@tanstack-isomorphic-form/react";
+import {
+  createIsomorphicForm,
+  redirectAfterAction,
+  formActionValidator,
+} from "@tanstack-isomorphic-form/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -12,8 +16,8 @@ const signInSchema = z.object({
   password: z.string().min(8, "Password too short"),
 });
 
-const signInAction = createServerFn({ method: "POST" })
-  .validator(signInSchema)
+const signInAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(signInSchema))
   .handler(async ({ data }) => {
     if (data.password !== "correct-password") {
       return { error: `No account matches ${data.email}`, ok: false } as const;

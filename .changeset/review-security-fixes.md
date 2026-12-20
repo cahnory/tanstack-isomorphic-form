@@ -15,7 +15,17 @@ Security and reliability fixes:
 - Replace `RegExp.escape` with a local helper for older browsers.
 - React: no longer pull `@tanstack/react-start/server` into the client bundle, which prevented hydration.
 - React: allow submitting the form again after a completed submission.
-- **Breaking:** `actionFn` now receives the validated schema _input_ instead of its output. Passing the output broke server functions validating with the same schema whenever the output is not a valid input (e.g. `z.stringbool()`, `.transform()`).
+- **Breaking:** `actionFn` now receives the submitted `FormData`, with or without JavaScript. Validate it with the new `formActionValidator(schema)`, which extracts the values like the form does, and add `strict: { input: false }` to the server function:
+
+  ```ts
+  createServerFn({ method: "POST", strict: { input: false } }).validator(
+    formActionValidator(schema),
+  );
+  ```
+
+  This makes file uploads work with JavaScript (TanStack Start cannot serialize a `File` nested in an object) and keeps schema transforms such as `z.stringbool()` working. The server function can still be called directly with an object; its type only accepts files within `FormData`.
+
+- **Breaking:** `FormAction` no longer takes the schema as first type parameter.
 - React: sync the form state with new loader data when it carries a native submission result or when the page changed (e.g. another route param).
 - React: errors thrown by `onSuccess`/`onError` are no longer reported as a failed submission.
 - Type `File` fields as `File` in the extracted form values.

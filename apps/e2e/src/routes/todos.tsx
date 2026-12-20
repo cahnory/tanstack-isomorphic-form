@@ -1,8 +1,11 @@
-import type { ReactNode } from "react";
-
-import { createIsomorphicForm, FormActionPanicError } from "@tanstack-isomorphic-form/react";
+import {
+  createIsomorphicForm,
+  FormActionPanicError,
+  formActionValidator,
+} from "@tanstack-isomorphic-form/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { type ReactNode, useState } from "react";
 import { z } from "zod";
 
 import { FieldError, fieldError, Status } from "../form-ui.tsx";
@@ -15,8 +18,8 @@ const todoSchema = z.object({
 
 let createdCount = 0;
 
-const createTodoAction = createServerFn({ method: "POST" })
-  .validator(todoSchema)
+const createTodoAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(todoSchema))
   .handler(async ({ data }) => {
     if (data.title === "panic") {
       throw new Error("SECRET_DATABASE_MESSAGE");
@@ -39,6 +42,13 @@ const todoForm = createIsomorphicForm({ actionFn: createTodoAction, schema: todo
 const Todos = (): ReactNode => {
   const { formLoaderData } = Route.useLoaderData();
   const { formProps, formState } = todoForm.useIsomorphicForm(formLoaderData);
+  const [directResult, setDirectResult] = useState<string>();
+
+  // The same server function, called directly with an object instead of the form data.
+  const addDirectly = async () => {
+    const response = await createTodoAction({ data: { title: "Direct call", urgent: "true" } });
+    setDirectResult(response.ok ? `Created ${response.result.title}` : "error");
+  };
 
   return (
     <form {...formProps}>
@@ -68,6 +78,10 @@ const Todos = (): ReactNode => {
       ) : null}
       <Status state={formState} />
       <button type="submit">Add</button>
+      <button type="button" onClick={addDirectly}>
+        Add directly
+      </button>
+      {directResult ? <p data-testid="direct-result">{directResult}</p> : null}
     </form>
   );
 };

@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import { createIsomorphicForm, searchParamIdentity } from "@tanstack-isomorphic-form/react";
+import {
+  createIsomorphicForm,
+  searchParamIdentity,
+  formActionValidator,
+} from "@tanstack-isomorphic-form/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -9,8 +13,8 @@ import { Status } from "../../form-ui.tsx";
 
 const contactSchema = z.object({ message: z.string().min(1) });
 
-const contactAction = createServerFn({ method: "POST" })
-  .validator(contactSchema)
+const contactAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(contactSchema))
   .handler(async ({ data }) => ({ ok: true, result: data.message }));
 
 const contactForm = createIsomorphicForm({

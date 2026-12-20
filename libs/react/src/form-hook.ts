@@ -14,10 +14,9 @@ import {
 import { isRedirect, useNavigate } from "@tanstack/react-router";
 import { type SubmitEvent, useRef, useState } from "react";
 
-export type IsomorphicFormHook<
-  TSchema extends FormDataSchema,
-  TActionFn extends FormAction<TSchema>,
-> = <const TActionUrl extends string>(
+export type IsomorphicFormHook<TSchema extends FormDataSchema, TActionFn extends FormAction> = <
+  const TActionUrl extends string,
+>(
   formLoaderData: Awaited<FormLoaderReturn<TSchema, TActionFn, TActionUrl>>,
   options?: IsomorphicFormHookOptions<TSchema, TActionFn>,
 ) => IsomorphicFormHookReturn<TSchema, TActionFn, TActionUrl>;
@@ -26,7 +25,7 @@ type IsomorphicFormHookEnctype = "application/x-www-form-urlencoded" | "multipar
 
 type IsomorphicFormHookReturn<
   TSchema extends FormDataSchema,
-  TActionFn extends FormAction<TSchema>,
+  TActionFn extends FormAction,
   TActionUrl extends string,
 > = {
   formProps: {
@@ -38,17 +37,14 @@ type IsomorphicFormHookReturn<
   formState: FormActionState<TSchema, TActionFn>;
 };
 
-type IsomorphicFormHookOptions<
-  TSchema extends FormDataSchema,
-  TActionFn extends FormAction<TSchema>,
-> = {
+type IsomorphicFormHookOptions<TSchema extends FormDataSchema, TActionFn extends FormAction> = {
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   onError?: ((error: InferFormActionError<TActionFn> | FormActionPanicError) => void) | undefined;
   onSuccess?: ((result: InferFormActionResult<TActionFn>) => void) | undefined;
 };
 
 export const createIsomorphicFormHook =
-  <const TSchema extends FormDataSchema, const TActionFn extends FormAction<TSchema>>({
+  <const TSchema extends FormDataSchema, const TActionFn extends FormAction>({
     formDataExtractor,
     actionFn,
     returnedValueSanitizer,
@@ -80,7 +76,7 @@ export const createIsomorphicFormHook =
 
 const useIsomorphicForm = <
   const TSchema extends FormDataSchema,
-  const TActionFn extends FormAction<TSchema>,
+  const TActionFn extends FormAction,
   const TActionUrl extends string,
 >({
   actionFn,

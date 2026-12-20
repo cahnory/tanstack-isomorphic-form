@@ -32,6 +32,8 @@ export {
   runFormAction,
 } from "./form-action.ts";
 
+export { formActionValidator, type FormActionValidatorInput } from "./form-action-validator.ts";
+
 export type {
   FormAction,
   InferFormActionError,

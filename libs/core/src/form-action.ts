@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type { RedirectOptions } from "@tanstack/router-core";
 
 import type {
@@ -25,17 +24,16 @@ type FormActionResponseWithRedirection<
     };
 
 export type FormAction<
-  TSchema extends FormDataSchema,
   TResult = any,
   TError = any,
   TRedirect extends RedirectOptions = any,
 > = (options: {
   /**
-   * The submitted values, once they passed the schema validation. They are the
-   * schema *input*: validate them again in the action (e.g. with the server
-   * function validator), which also applies the schema transforms.
+   * The submitted form data, once its values passed the schema validation.
+   * Validate it again in the action with `formActionValidator(schema)`, which
+   * extracts the values like the form does and applies the schema transforms.
    */
-  data: StandardSchemaV1.InferInput<TSchema>;
+  data: FormData;
 }) => Promise<FormActionResponseWithRedirection<TResult, TError, TRedirect>>;
 
 export class FormActionPanicError extends Error {
@@ -44,27 +42,23 @@ export class FormActionPanicError extends Error {
 
 export type FormActionState<
   TSchema extends FormDataSchema,
-  TFormAction extends FormAction<TSchema>,
+  TFormAction extends FormAction,
 > = FormState<
   TSchema,
   InferFormActionResult<TFormAction>,
   InferFormActionError<TFormAction> | FormActionPanicError
 >;
 
-export type InferFormActionResult<THandler extends FormAction<any>> = Awaited<
-  ReturnType<THandler>
-> & {
+export type InferFormActionResult<THandler extends FormAction> = Awaited<ReturnType<THandler>> & {
   ok: true;
 } extends { result: infer IResult }
   ? IResult
   : undefined;
 
-export type InferFormActionRedirect<THandler extends FormAction<any>> =
+export type InferFormActionRedirect<THandler extends FormAction> =
   Awaited<ReturnType<THandler>> extends { redirect: infer IRedirect } ? IRedirect : undefined;
 
-export type InferFormActionError<THandler extends FormAction<any>> = Awaited<
-  ReturnType<THandler>
-> & {
+export type InferFormActionError<THandler extends FormAction> = Awaited<ReturnType<THandler>> & {
   ok: false;
 } extends { error: infer IError }
   ? IError
@@ -77,7 +71,7 @@ export type ValueSanitizer<TSchema extends FormDataSchema> = (
 
 export const runFormAction = async <
   const TSchema extends FormDataSchema,
-  const TActionFn extends FormAction<TSchema>,
+  const TActionFn extends FormAction,
 >({
   actionFn,
   formData,
@@ -109,9 +103,9 @@ export const runFormAction = async <
     };
   }
 
-  // Passing the validated output would break schemas whose output is not a valid input
-  // (e.g. `z.stringbool()`), since the action validates its data again.
-  const handlerResult = await actionFn({ data: values });
+  // The action validates the raw form data again: files cannot be serialized within an
+  // object, and the schema output is not always a valid input (e.g. `z.stringbool()`).
+  const handlerResult = await actionFn({ data: formData });
 
   if (handlerResult.ok) {
     return {

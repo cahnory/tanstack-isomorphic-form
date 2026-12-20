@@ -17,7 +17,7 @@ import {
   type InferFormDataSchemaExtract,
 } from "./form-data-extractor.ts";
 
-export type FormLoader<TSchema extends FormDataSchema, TActionFn extends FormAction<TSchema>> = <
+export type FormLoader<TSchema extends FormDataSchema, TActionFn extends FormAction> = <
   const TActionUrl extends string,
 >(
   loaderOptions: FormLoaderOptions<TActionUrl>,
@@ -31,7 +31,7 @@ type FormLoaderFormOptions<TSchema extends FormDataSchema> = {
 
 export type FormLoaderReturn<
   TSchema extends FormDataSchema,
-  TActionFn extends FormAction<TSchema>,
+  TActionFn extends FormAction,
   TActionUrl extends string,
 > = Promise<{
   actionUrl: TActionUrl;
@@ -50,7 +50,7 @@ type SubmittedFormDataReader<
 > = () => TReturn;
 
 export const createFormLoader =
-  <const TSchema extends FormDataSchema, const TActionFn extends FormAction<TSchema>>({
+  <const TSchema extends FormDataSchema, const TActionFn extends FormAction>({
     identity,
     defaultValues,
     formDataExtractor,
@@ -112,7 +112,7 @@ const readTargetedFormData = async (
 
 const handleRouteLoad = async <
   const TSchema extends FormDataSchema,
-  const TActionFn extends FormAction<TSchema>,
+  const TActionFn extends FormAction,
   const TActionUrl extends string,
 >({
   actionUrl,

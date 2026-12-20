@@ -31,7 +31,7 @@ const submittedFormDataReader = createIsomorphicFn()
 
 export const createIsomorphicForm = <
   const TSchema extends FormDataSchema,
-  const TActionFn extends FormAction<TSchema>,
+  const TActionFn extends FormAction,
 >({
   identity,
   defaultValues,

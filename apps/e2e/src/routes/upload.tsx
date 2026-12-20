@@ -2,19 +2,9 @@ import type { ReactNode } from "react";
 
 import { createIsomorphicForm } from "@tanstack-isomorphic-form/react";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 
 import { Status } from "../form-ui.tsx";
-
-const uploadSchema = z.object({ document: z.file() });
-
-const uploadAction = createServerFn({ method: "POST" })
-  .validator(uploadSchema)
-  .handler(async ({ data }) => ({
-    ok: true,
-    result: { content: await data.document.text(), name: data.document.name },
-  }));
+import { uploadAction, uploadSchema } from "../upload-action.ts";
 
 const uploadForm = createIsomorphicForm({
   actionFn: uploadAction,

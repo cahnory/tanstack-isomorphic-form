@@ -1,10 +1,14 @@
+import type { uploadAction } from "../src/upload-action.ts";
+
 import { expect, test } from "./fixtures.ts";
 
-test("uploads a file with a multipart form", async ({ page, open, withJs }) => {
-  // TanStack Start cannot serialize a File nested in the server function data
-  // ("Seroval Error"): only a whole FormData is sent as multipart.
-  test.fixme(withJs, "Enhanced submissions cannot send files to the server function yet");
+// Type level: a form action only accepts files within FormData.
+type UploadActionData = Parameters<typeof uploadAction>[0]["data"];
+export const formDataWithFile: UploadActionData = new FormData();
+// @ts-expect-error The document field only accepts a file, which an object cannot carry.
+export const objectWithFile: UploadActionData = { document: new File([], "hello.txt") };
 
+test("uploads a file with a multipart form", async ({ page, open, expectNoDocumentReload }) => {
   await open("/upload");
   await expect(page.locator("form")).toHaveAttribute("enctype", "multipart/form-data");
 
@@ -16,4 +20,5 @@ test("uploads a file with a multipart form", async ({ page, open, withJs }) => {
   await page.getByRole("button", { name: "Upload" }).click();
 
   await expect(page.getByTestId("result")).toHaveText("hello.txt: hello world");
+  await expectNoDocumentReload();
 });

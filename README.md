@@ -65,7 +65,7 @@ The example below uses `@tanstack-isomorphic-form/react`, which is the current f
 
 ```ts
 // src/features/todos/todos.form.ts
-import { createIsomorphicForm } from "@tanstack-isomorphic-form/react";
+import { createIsomorphicForm, formActionValidator } from "@tanstack-isomorphic-form/react";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -75,8 +75,8 @@ const todoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(120, "Title is too long"),
 });
 
-const createTodoAction = createServerFn({ method: "POST" })
-  .validator(todoSchema)
+const createTodoAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(todoSchema))
   .handler(async ({ data }) => {
     try {
       return {
@@ -152,7 +152,8 @@ function CreateTodoPage() {
 ### Example Notes
 
 - `zod` is used here for schema authoring.
-- In a React Start app, `actionFn` should be a `createServerFn`. It receives the submitted values once they passed the schema, as schema _input_: validate them again in the server function (`.validator(schema)`), which applies the schema transforms (e.g. `z.stringbool()`) and protects the server function, since it can also be called directly.
+- In a React Start app, `actionFn` should be a `createServerFn` validated with `formActionValidator(schema)`. The form sends it the submitted `FormData` (files included), which `formActionValidator` extracts and validates with the schema, so the handler receives the schema output. The same server function can also be called directly with an object (`createTodoAction({ data: { title: "Buy milk" } })`); files are only accepted within `FormData`.
+- `strict: { input: false }` is required: TanStack Start's strict input check only accepts an input that is exactly `FormData`, not `FormData` or an object. The input type still comes from the schema.
 - The same form works as a regular HTML form without JavaScript and as an enhanced form when JavaScript is available.
 - The React-specific hook shown here is package-specific, while the loader/action contract is intended to stay shared.
 
