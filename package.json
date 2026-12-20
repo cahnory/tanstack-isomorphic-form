@@ -47,7 +47,8 @@
     "fix:unused": "knip --fix",
     "release": "pnpm release:verify && changeset publish",
     "release:verify": "pnpm check && pnpm build",
-    "release:version": "changeset version"
+    "release:version": "changeset version",
+    "test:e2e": "pnpm --filter @tanstack-isomorphic-form/e2e test:e2e"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

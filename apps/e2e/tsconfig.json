@@ -1,0 +1,9 @@
+{
+  "display": "@tanstack-isomorphic-form/e2e",
+  "extends": "../../tsconfig.base.json",
+  "include": ["src", "tests", "playwright.config.ts", "vite.config.ts"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["@types/react", "@types/react-dom", "node"]
+  }
+}

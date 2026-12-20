@@ -241,6 +241,29 @@ pnpm check
 pnpm fix
 ```
 
+### End-to-end tests
+
+[`apps/e2e`](./apps/e2e) is a TanStack Start app using the packages from the workspace. Its Playwright tests run every scenario twice: with JavaScript (enhanced submissions, which must not reload the page) and without JavaScript (native form submissions).
+
+```bash
+pnpm --filter @tanstack-isomorphic-form/e2e exec playwright install chromium
+pnpm test:e2e
+```
+
+The tests build the app and serve it with `vite preview`. To explore it manually, run `pnpm --filter @tanstack-isomorphic-form/e2e dev`.
+
+### Testing in another app
+
+Linking the packages into another app (`link:` or `pnpm link`) makes them resolve their own copies of React and TanStack, which breaks hydration: every form then silently falls back to native submissions. Deduplicate them in the app's Vite config:
+
+```ts
+resolve: {
+  dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/router-core", "@tanstack/react-start"],
+},
+```
+
+Alternatively, install a tarball built with `pnpm pack`.
+
 ### Releases
 
 This repository uses Changesets for versioning and npm publication.
@@ -261,6 +284,7 @@ The CI workflow then enforces:
 
 - `pnpm check` passes
 - `pnpm build` passes
+- the end-to-end tests pass
 - both packages keep the same version number
 
 Pull requests should use the Changesets GitHub app for changeset guidance:

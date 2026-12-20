@@ -1,5 +1,8 @@
 # Project files
 /libs/*/dist
+/apps/e2e/dist
+/apps/e2e/playwright-report
+/apps/e2e/test-results
 
 # Tooling files
 .pnpm-store
