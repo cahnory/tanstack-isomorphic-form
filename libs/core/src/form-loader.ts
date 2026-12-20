@@ -48,8 +48,25 @@ type SubmittedFormDataReader<
     | Promise<SubmittedFormData>,
 > = () => TReturn;
 
+/** Search parameter identifying which form a native submission targets. */
+export const FORM_ID_SEARCH_PARAM = "_form";
+
+// The href only serves as a relative reference: the base origin is never exposed.
+const parseHref = (href: string) => new URL(href, "http://localhost");
+
+const getHrefFormId = (href: string) => parseHref(href).searchParams.get(FORM_ID_SEARCH_PARAM);
+
+const setHrefFormId = <THref extends string>(href: THref, id: string): THref => {
+  const url = parseHref(href);
+  url.searchParams.set(FORM_ID_SEARCH_PARAM, id);
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  return `${url.pathname}${url.search}${url.hash}` as THref;
+};
+
 export const createFormLoader =
   <const TSchema extends FormDataSchema, const TActionFn extends FormAction<TSchema>>({
+    id,
     defaultValues,
     formDataExtractor,
     actionFn,
@@ -57,6 +74,11 @@ export const createFormLoader =
     schema,
     submittedFormDataReader,
   }: {
+    /**
+     * Identifies the form among the forms loaded by the same page. When set, the
+     * action URL carries it and only submissions targeting this form run its action.
+     */
+    id?: string | undefined;
     defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
     formDataExtractor: FormDataExtractor<TSchema>;
     schema: TSchema;
@@ -67,16 +89,20 @@ export const createFormLoader =
   async <const TActionUrl extends string>(
     loaderOptions: FormLoaderOptions<TActionUrl>,
     formOptions: FormLoaderFormOptions<TSchema> = {},
-  ) =>
-    handleRouteLoad<TSchema, TActionFn, TActionUrl>({
+  ) => {
+    const { publicHref } = loaderOptions.location;
+
+    return handleRouteLoad<TSchema, TActionFn, TActionUrl>({
       actionFn,
-      actionUrl: loaderOptions.location.publicHref,
+      actionUrl: id === undefined ? publicHref : setHrefFormId(publicHref, id),
       defaultValues: formOptions.defaultValues ?? defaultValues,
       formDataExtractor,
+      isSubmissionTarget: id === undefined || getHrefFormId(publicHref) === id,
       returnedValueSanitizer,
       schema,
       submittedFormDataReader,
     });
+  };
 
 const handleRouteLoad = async <
   const TSchema extends FormDataSchema,
@@ -87,11 +113,13 @@ const handleRouteLoad = async <
   defaultValues,
   formDataExtractor,
   actionFn,
+  isSubmissionTarget,
   returnedValueSanitizer,
   schema,
   submittedFormDataReader,
 }: {
   actionUrl: TActionUrl;
+  isSubmissionTarget: boolean;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   formDataExtractor: FormDataExtractor<TSchema>;
   actionFn: TActionFn;
@@ -99,7 +127,8 @@ const handleRouteLoad = async <
   schema: TSchema;
   submittedFormDataReader: SubmittedFormDataReader;
 }): FormLoaderReturn<TSchema, TActionFn, TActionUrl> => {
-  const formData = await submittedFormDataReader();
+  // Another form of the page was submitted: leave the request body to its loader.
+  const formData = isSubmissionTarget ? await submittedFormDataReader() : undefined;
 
   if (!formData) {
     return {
@@ -136,20 +165,38 @@ const handleRouteLoad = async <
       throw error;
     }
 
+    // The loader state is serialized into the page: keep the original error on the server.
+    console.error(error);
+
+    const values = formDataExtractor(formData);
+
     return {
       actionUrl,
       state: {
         error: {
-          form: new FormActionPanicError(error instanceof Error ? error.message : undefined, {
-            cause: error,
-          }),
+          form: new FormActionPanicError(),
           schema: undefined,
         },
         status: "error",
-        values: formDataExtractor(formData),
+        values: returnedValueSanitizer ? returnedValueSanitizer(values) : values,
       },
     } as const;
   }
+};
+
+/**
+ * Reads the form data of a native form submission.
+ *
+ * Cross-site submissions are ignored so that another site cannot trigger the
+ * action with the visitor's cookies (CSRF). Browsers that do not send
+ * `Sec-Fetch-Site` fall back to their `SameSite` cookie protection.
+ */
+export const readSubmittedFormData = async (request: Request): Promise<FormData | undefined> => {
+  if (request.method !== "POST" || request.headers.get("sec-fetch-site") === "cross-site") {
+    return undefined;
+  }
+
+  return request.formData();
 };
 
 export const createSubmittedFormDataReader = (
@@ -159,13 +206,5 @@ export const createSubmittedFormDataReader = (
   client: SubmittedFormDataReader<undefined>;
 } => ({
   client: () => undefined,
-  server: async () => {
-    const request = getRequest();
-
-    if (request.method === "POST") {
-      return request.formData();
-    }
-
-    return undefined;
-  },
+  server: async () => readSubmittedFormData(getRequest()),
 });

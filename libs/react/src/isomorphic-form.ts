@@ -10,30 +10,37 @@ import type {
 import {
   createFormDataExtractor,
   createFormLoader,
-  createSubmittedFormDataReader,
   jsonSchemaFromStandardSchema,
   jsonSchemaIncludesBinaryFile,
+  readSubmittedFormData,
 } from "@tanstack-isomorphic-form/core";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 
 import { createIsomorphicFormHook, type IsomorphicFormHook } from "./form-hook.ts";
 
-const formDataReader = createSubmittedFormDataReader(getRequest);
+// `@tanstack/react-start/server` must only be reached from the server branch:
+// referencing it at module level pulls the SSR renderer into the client bundle.
 const submittedFormDataReader = createIsomorphicFn()
-  .server(formDataReader.server)
-  .client(formDataReader.client);
+  .server(async () => {
+    const { getRequest } = await import("@tanstack/react-start/server");
+
+    return readSubmittedFormData(getRequest());
+  })
+  .client(() => undefined);
 
 export const createIsomorphicForm = <
   const TSchema extends FormDataSchema,
   const TActionFn extends FormAction<TSchema>,
 >({
+  id,
   defaultValues,
   formDataOptions,
   actionFn,
   returnedValueSanitizer,
   schema,
 }: {
+  /** Distinguishes the forms loaded by the same page; see the README. */
+  id?: string | undefined;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   formDataOptions?: FormDataToObjectOptions | undefined;
   schema: TSchema;
@@ -51,6 +58,7 @@ export const createIsomorphicForm = <
       actionFn,
       defaultValues,
       formDataExtractor,
+      id,
       returnedValueSanitizer,
       schema,
       submittedFormDataReader,

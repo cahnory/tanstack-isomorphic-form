@@ -126,13 +126,13 @@ const useIsomorphicForm = <
 
     submitRef.current = true;
     const formData = new FormData(event.currentTarget, event.nativeEvent.submitter);
-    const nextState: FormActionState<TSchema, TActionFn> = {
-      status: "pending",
-      values: formDataExtractor(formData),
-    };
-    setFormState(nextState);
+    let values: InferFormDataSchemaExtract<TSchema> = {};
 
     try {
+      const extractedValues = formDataExtractor(formData);
+      values = returnedValueSanitizer ? returnedValueSanitizer(extractedValues) : extractedValues;
+      setFormState({ status: "pending", values });
+
       const actionResult = await runFormAction({
         actionFn,
         formData,
@@ -171,9 +171,11 @@ const useIsomorphicForm = <
           schema: undefined,
         },
         status: "error",
-        values: nextState.values,
+        values,
       });
       await onError?.(panic);
+    } finally {
+      submitRef.current = false;
     }
   };
 

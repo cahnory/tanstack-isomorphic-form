@@ -187,10 +187,15 @@ Represents an unexpected exception thrown while running the form action or loade
 - `schema`: required form schema
 - `actionFn`: server action used by the framework integration
 - `defaultValues`: optional initial values
+- `id`: optional form identifier, required when several forms are loaded by the same page (see below)
 - `formDataOptions`: optional parsing delimiters for nested keys
 - `returnedValueSanitizer`: optional function to normalize values stored in form state
 
 Some framework packages may add more options when needed, while the shared options stay aligned.
+
+When a page loads several forms (in one route, or in a parent and a child route), give each one a distinct `id`.
+The action URL then carries it (`?_form=<id>`), and a native submission only runs the action of the targeted form.
+Without `id`, every form loader of the page handles any `POST` request.
 
 ### Shared Loader Result
 

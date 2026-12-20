@@ -12,7 +12,12 @@ export {
   type InferFormDataSchemaExtract,
 } from "./form-data-extractor.ts";
 
-export { createFormLoader, createSubmittedFormDataReader } from "./form-loader.ts";
+export {
+  createFormLoader,
+  createSubmittedFormDataReader,
+  FORM_ID_SEARCH_PARAM,
+  readSubmittedFormData,
+} from "./form-loader.ts";
 
 export {
   type RedirectAfterActionReturn,

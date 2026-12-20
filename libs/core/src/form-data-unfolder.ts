@@ -18,6 +18,13 @@ const defaultUnfoldFormDataOptions = {
   propertyStartDelimiter: ".",
 };
 
+// Path segments that would let a crafted field name reach an object prototype.
+const forbiddenPathSegments = new Set(["__proto__", "constructor", "prototype"]);
+
+// Local equivalent of `RegExp.escape`, which is not available in every browser yet.
+// Only syntax characters are escaped: other identity escapes are invalid with the `u` flag.
+const escapeRegExp = (value: string) => value.replaceAll(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`);
+
 export const unfoldFormData = (
   formData: FormData,
   options: FormDataToObjectOptions | undefined = defaultUnfoldFormDataOptions,
@@ -31,12 +38,19 @@ export const unfoldFormData = (
       options.indexEndDelimiter,
     ]
       .filter((delimiter) => delimiter !== "")
-      .map((delimiter) => RegExp.escape(delimiter))
+      .map(escapeRegExp)
       .join("|")})+`,
+    "u",
   );
 
-  [...formData.keys()].forEach((key) => {
-    const path = key.split(splitRegExp);
+  new Set(formData.keys()).forEach((key) => {
+    // Closing delimiters leave empty segments (`items[0]` → `items`, `0`, ``): drop them.
+    const path = key.split(splitRegExp).filter((chunk) => chunk !== "");
+
+    if (path.length === 0 || path.some((chunk) => forbiddenPathSegments.has(chunk))) {
+      return;
+    }
+
     let base = result;
 
     path.forEach((chunk, index) => {
