@@ -41,6 +41,7 @@
     ],
     "no-magic-numbers": "off",
     "no-ternary": "off",
+    "one-var": "off",
     "sort-imports": "off",
     "typescript/consistent-type-definitions": ["warn", "type"],
     "typescript/consistent-type-imports": [

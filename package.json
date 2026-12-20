@@ -39,7 +39,7 @@
     "check": "concurrently -r -g pnpm:check:lint pnpm:check:format pnpm:check:types pnpm:check:unused",
     "check:format": "oxfmt --check",
     "check:lint": "oxlint --deny-warnings",
-    "check:types": "tsc --noEmit -p tsconfig.json",
+    "check:types": "concurrently -r -g 'tsc --noEmit' 'pnpm -r exec tsc --noEmit'",
     "check:unused": "knip",
     "fix": "concurrently -r -g pnpm:fix:unused pnpm:fix:format pnpm:fix:lint",
     "fix:format": "oxfmt",
@@ -50,13 +50,13 @@
     "release:version": "changeset version"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.0",
-    "concurrently": "^10.0.3",
-    "knip": "^6.26.0",
-    "oxfmt": "^0.58.0",
-    "oxlint": "^1.73.0",
-    "oxlint-tsgolint": "^0.24.0",
-    "tsdown": "^0.22.7",
+    "@changesets/cli": "^3.0.3",
+    "concurrently": "^10.0.6",
+    "knip": "^6.44.1",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.2005",
+    "tsdown": "^0.23.4",
     "typescript": "^7.0.2"
   },
   "packageManager": "pnpm@10.33.0"
