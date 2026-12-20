@@ -15,6 +15,7 @@ Progressively enhanced forms for `@tanstack/react-start`.
   - [`redirectAfterAction(options)`](#redirectafteractionoptions)
   - [`FormActionPanicError`](#formactionpanicerror)
   - [Options](#options)
+  - [Several forms on the same page](#several-forms-on-the-same-page)
   - [`useIsomorphicForm(loaderData, options?)`](#useisomorphicformloaderdata-options)
   - [`formState`](#formstate)
 - [Form Field Naming](#form-field-naming)
@@ -42,8 +43,8 @@ The example below shows the full flow for a simple todo creation form in `@tanst
 
 ```ts
 // src/features/todos/todos.form.ts
+import { createIsomorphicForm, formActionValidator } from "@tanstack-isomorphic-form/react";
 import { createServerFn } from "@tanstack/react-start";
-import { createIsomorphicForm } from "@tanstack-isomorphic-form/react";
 import { z } from "zod";
 
 import { createTodo } from "./todos.service.ts";
@@ -52,8 +53,8 @@ const todoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(120, "Title is too long"),
 });
 
-const createTodoAction = createServerFn({ method: "POST" })
-  .validator(todoSchema)
+const createTodoAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(todoSchema))
   .handler(async ({ data }) => {
     try {
       return {
@@ -129,7 +130,8 @@ function CreateTodoPage() {
 ### Example Notes
 
 - `zod` is used for the schema authoring experience.
-- `actionFn` should be a `createServerFn` in a React Start app.
+- In a React Start app, `actionFn` should be a `createServerFn` validated with `formActionValidator(schema)`. The form sends it the submitted `FormData` (files included), which `formActionValidator` extracts and validates with the schema, so the handler receives the schema output. The same server function can also be called directly with an object (`createTodoAction({ data: { title: "Buy milk" } })`); files are only accepted within `FormData`.
+- `strict: { input: false }` is required: TanStack Start's strict input check only accepts an input that is exactly `FormData`, not `FormData` or an object. The input type still comes from the schema.
 - The same form works as a regular HTML form without JavaScript and as an enhanced form when JavaScript is available.
 - The schema contract is based on `StandardSchemaV1` plus `StandardJSONSchemaV1`.
 
@@ -161,10 +163,49 @@ Represents an unexpected exception thrown while running the form action or loade
 ### Options
 
 - `schema`: required form schema
-- `actionFn`: a React Start server function, typically `createServerFn({ method: "POST" })`, that receives validated `data`
+- `actionFn`: a React Start server function, typically `createServerFn({ method: "POST" })`, validated with `formActionValidator(schema)`: it receives the submitted `FormData` as `data`
 - `defaultValues`: optional initial values
+- `identity`: optional, tells which form a native submission targets when a page loads several forms (see below)
 - `formDataOptions`: optional parsing delimiters for nested keys
 - `returnedValueSanitizer`: optional function to normalize values stored in `formState`
+
+### Several forms on the same page
+
+Without JavaScript, a form posts to its route, and every form loader of the page (in that route or in its parent routes) reads the same request.
+Give each form an `identity` so that only the targeted form runs its action; the others stay `idle`.
+Without `identity`, a form loader handles any `POST` request.
+
+```ts
+import { fieldIdentity, searchParamIdentity } from "@tanstack-isomorphic-form/react";
+
+// Adds `?_form=sign-in` to the action URL: no change in the form markup.
+const signInForm = createIsomorphicForm({
+  identity: searchParamIdentity("sign-in"),
+  schema,
+  actionFn,
+});
+
+// Matches a field: render <input type="hidden" name="form" value="newsletter" /> in the form.
+const newsletterForm = createIsomorphicForm({
+  identity: fieldIdentity("form", "newsletter"),
+  schema,
+  actionFn,
+});
+
+// Any other strategy: `match` receives the form data, the request and its URL.
+const wizardForm = createIsomorphicForm({
+  identity: {
+    match: ({ request }) => request.headers.get("cookie")?.includes("wizard=1") ?? false,
+  },
+  schema,
+  actionFn,
+});
+```
+
+`identity.actionUrl` can transform the action URL, and `identity.match` may be asynchronous.
+The request body is read once and shared by every form loader of the page.
+
+Use the same strategy for every form of a page: after a native submission, the page URL keeps the search parameter of the submitted form, and a form that does not set its own action URL would post it again.
 
 ### `useIsomorphicForm(loaderData, options?)`
 

@@ -65,8 +65,8 @@ The example below uses `@tanstack-isomorphic-form/react`, which is the current f
 
 ```ts
 // src/features/todos/todos.form.ts
+import { createIsomorphicForm, formActionValidator } from "@tanstack-isomorphic-form/react";
 import { createServerFn } from "@tanstack/react-start";
-import { createIsomorphicForm } from "@tanstack-isomorphic-form/react";
 import { z } from "zod";
 
 import { createTodo } from "./todos.service.ts";
@@ -75,8 +75,8 @@ const todoSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(120, "Title is too long"),
 });
 
-const createTodoAction = createServerFn({ method: "POST" })
-  .validator(todoSchema)
+const createTodoAction = createServerFn({ method: "POST", strict: { input: false } })
+  .validator(formActionValidator(todoSchema))
   .handler(async ({ data }) => {
     try {
       return {
@@ -152,7 +152,8 @@ function CreateTodoPage() {
 ### Example Notes
 
 - `zod` is used here for schema authoring.
-- In a React Start app, `actionFn` should be a `createServerFn`.
+- In a React Start app, `actionFn` should be a `createServerFn` validated with `formActionValidator(schema)`. The form sends it the submitted `FormData` (files included), which `formActionValidator` extracts and validates with the schema, so the handler receives the schema output. The same server function can also be called directly with an object (`createTodoAction({ data: { title: "Buy milk" } })`); files are only accepted within `FormData`.
+- `strict: { input: false }` is required: TanStack Start's strict input check only accepts an input that is exactly `FormData`, not `FormData` or an object. The input type still comes from the schema.
 - The same form works as a regular HTML form without JavaScript and as an enhanced form when JavaScript is available.
 - The React-specific hook shown here is package-specific, while the loader/action contract is intended to stay shared.
 
@@ -187,10 +188,13 @@ Represents an unexpected exception thrown while running the form action or loade
 - `schema`: required form schema
 - `actionFn`: server action used by the framework integration
 - `defaultValues`: optional initial values
+- `identity`: optional, tells which form a native submission targets when a page loads several forms (see below)
 - `formDataOptions`: optional parsing delimiters for nested keys
 - `returnedValueSanitizer`: optional function to normalize values stored in form state
 
 Some framework packages may add more options when needed, while the shared options stay aligned.
+
+When a page loads several forms, give each one an `identity` (`searchParamIdentity`, `fieldIdentity` or a custom `match`) so that a native submission only runs the action of the targeted form. See the [React package documentation](./libs/react/README.md#several-forms-on-the-same-page).
 
 ### Shared Loader Result
 
@@ -238,6 +242,29 @@ pnpm check
 pnpm fix
 ```
 
+### End-to-end tests
+
+[`apps/e2e`](./apps/e2e) is a TanStack Start app using the packages from the workspace. Its Playwright tests run every scenario twice: with JavaScript (enhanced submissions, which must not reload the page) and without JavaScript (native form submissions).
+
+```bash
+pnpm --filter @tanstack-isomorphic-form/e2e exec playwright install chromium
+pnpm test:e2e
+```
+
+The tests build the app and serve it with `vite preview`. To explore it manually, run `pnpm --filter @tanstack-isomorphic-form/e2e dev`.
+
+### Testing in another app
+
+Linking the packages into another app (`link:` or `pnpm link`) makes them resolve their own copies of React and TanStack, which breaks hydration: every form then silently falls back to native submissions. Deduplicate them in the app's Vite config:
+
+```ts
+resolve: {
+  dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/router-core", "@tanstack/react-start"],
+},
+```
+
+Alternatively, install a tarball built with `pnpm pack`.
+
 ### Releases
 
 This repository uses Changesets for versioning and npm publication.
@@ -258,6 +285,7 @@ The CI workflow then enforces:
 
 - `pnpm check` passes
 - `pnpm build` passes
+- the end-to-end tests pass
 - both packages keep the same version number
 
 Pull requests should use the Changesets GitHub app for changeset guidance:

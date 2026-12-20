@@ -12,7 +12,18 @@ export {
   type InferFormDataSchemaExtract,
 } from "./form-data-extractor.ts";
 
-export { createFormLoader, createSubmittedFormDataReader } from "./form-loader.ts";
+export {
+  createFormLoader,
+  createSubmittedFormDataReader,
+  readFormSubmission,
+} from "./form-loader.ts";
+
+export {
+  fieldIdentity,
+  type FormIdentity,
+  type FormSubmission,
+  searchParamIdentity,
+} from "./form-identity.ts";
 
 export {
   type RedirectAfterActionReturn,
@@ -20,6 +31,8 @@ export {
   redirectAfterAction,
   runFormAction,
 } from "./form-action.ts";
+
+export { formActionValidator, type FormActionValidatorInput } from "./form-action-validator.ts";
 
 export type {
   FormAction,

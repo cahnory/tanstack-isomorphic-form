@@ -52,9 +52,12 @@
     "@standard-schema/spec": "^1.1.0"
   },
   "devDependencies": {
-    "@tanstack/router-core": "^1.171.14"
+    "@tanstack/router-core": "^1.171.39"
   },
   "peerDependencies": {
     "@tanstack/router-core": "^1.171.14"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -7,7 +7,7 @@ export default defineConfig(
     clean: true,
     cwd,
     deps: {
-      skipNodeModulesBundle: true,
+      neverBundle: true as const,
     },
     exports: {
       devExports: true,

@@ -72,9 +72,17 @@ return redirectAfterAction({ to: "/todos" });
 
 An `Error` subclass used to represent an unexpected exception raised while running the form action or loader flow.
 
-#### `FormAction<TSchema, TResult, TError, TRedirect>`
+#### `formActionValidator(schema, formDataOptions?)`
 
-The action function type. It receives validated schema output as `{ data }` and resolves to a success result, failure result, or either result with a redirect.
+Wraps a form schema into a Standard Schema validating the data of a form action. `FormData`, sent by the form, is extracted like the form does, then validated; an object, when the action is called directly, is validated as is. Its input type is `FormData` or the schema input without files (files are only accepted within `FormData`), and its output is the schema output. Pass the same `formDataOptions` as the form.
+
+#### `FormActionValidatorInput<TSchema>`
+
+The data accepted by `formActionValidator(schema)`.
+
+#### `FormAction<TResult, TError, TRedirect>`
+
+The action function type. It receives the submitted `FormData` in `{ data }`, once its values passed the schema (validate it again with `formActionValidator(schema)`), and resolves to a success result, failure result, or either result with a redirect.
 
 #### `InferFormActionResult<TActionFn>`
 
@@ -96,11 +104,19 @@ The type of a function that normalizes extracted values before they are stored i
 
 #### `createFormLoader(options)`
 
-Creates a route loader. The loader reads submitted form data, runs the form action for `POST` requests, and otherwise returns idle state with optional defaults. Its options include the schema, action, extractor, optional defaults and sanitizer, and a `submittedFormDataReader` adapter.
+Creates a route loader. The loader reads submitted form data, runs the form action for `POST` requests, and otherwise returns idle state with optional defaults. Its options include the schema, action, extractor, optional defaults and sanitizer, an optional `identity`, and a `submittedFormDataReader` adapter.
+
+#### `readFormSubmission(request)`
+
+Reads a native form submission (`{ formData, request }`) from a `POST` request, or `undefined`. The form data is read once per request and shared by every form loader of the page. Cross-site submissions (`Sec-Fetch-Site: cross-site`) are ignored.
+
+#### `searchParamIdentity(value, name?)`, `fieldIdentity(name, value)`, `FormIdentity`
+
+Tell which form a native submission targets when a page loads several forms. See the `identity` option of `createFormLoader`.
 
 #### `createSubmittedFormDataReader(getRequest)`
 
-Creates the server/client `submittedFormDataReader` adapter required by `createFormLoader`. The server reader returns `request.formData()` for `POST` requests; the client reader returns `undefined`.
+Creates the server/client `submittedFormDataReader` adapter required by `createFormLoader`. The server reader returns `readFormSubmission(getRequest())`; the client reader returns `undefined`.
 
 #### `FormLoader<TSchema, TActionFn>`
 

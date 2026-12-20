@@ -10,7 +10,7 @@
     "perf": "warn",
     "style": "warn"
   },
-  "ignorePatterns": ["**/dist/**"],
+  "ignorePatterns": ["**/dist/**", "**/routeTree.gen.ts"],
   "options": {
     "reportUnusedDisableDirectives": "error",
     "typeAware": true,
@@ -41,6 +41,7 @@
     ],
     "no-magic-numbers": "off",
     "no-ternary": "off",
+    "one-var": "off",
     "sort-imports": "off",
     "typescript/consistent-type-definitions": ["warn", "type"],
     "typescript/consistent-type-imports": [
@@ -54,5 +55,15 @@
     "unicorn/filename-case": "off",
     "unicorn/max-nested-calls": "off",
     "unicorn/no-await-expression-member": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/e2e/**"],
+      "rules": {
+        "eslint/no-await-in-loop": "off",
+        "unicorn/no-null": "off",
+        "unicorn/prefer-global-this": "off"
+      }
+    }
+  ]
 }
