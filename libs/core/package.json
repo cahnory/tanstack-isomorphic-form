@@ -56,5 +56,8 @@
   },
   "peerDependencies": {
     "@tanstack/router-core": "^1.171.14"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

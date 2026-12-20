@@ -30,7 +30,7 @@ export type InferFormDataSchemaExtract<TSchema extends FormDataSchema> =
 type InferFormDataSchemaInputExtract<T extends Record<string, unknown> | readonly unknown[]> = {
   [Key in keyof T]?: T[Key] extends readonly unknown[] | Record<string, unknown>
     ? InferFormDataSchemaInputExtract<T[Key]>
-    : string | (null & T[Key]) | (number & T[Key]);
+    : string | (null & T[Key]) | (number & T[Key]) | (File & T[Key]);
 };
 
 export type FormDataExtractor<TSchema extends FormDataSchema = FormDataSchema> = (

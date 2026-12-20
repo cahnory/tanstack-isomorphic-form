@@ -18,3 +18,5 @@ Security and reliability fixes:
 - **Breaking:** `actionFn` now receives the validated schema _input_ instead of its output. Passing the output broke server functions validating with the same schema whenever the output is not a valid input (e.g. `z.stringbool()`, `.transform()`).
 - React: sync the form state with new loader data when it carries a native submission result or when the page changed (e.g. another route param).
 - React: errors thrown by `onSuccess`/`onError` are no longer reported as a failed submission.
+- Type `File` fields as `File` in the extracted form values.
+- Declare the supported Node.js versions (`>=20`, for the global `File`).
