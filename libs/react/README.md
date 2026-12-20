@@ -15,6 +15,7 @@ Progressively enhanced forms for `@tanstack/react-start`.
   - [`redirectAfterAction(options)`](#redirectafteractionoptions)
   - [`FormActionPanicError`](#formactionpanicerror)
   - [Options](#options)
+  - [Several forms on the same page](#several-forms-on-the-same-page)
   - [`useIsomorphicForm(loaderData, options?)`](#useisomorphicformloaderdata-options)
   - [`formState`](#formstate)
 - [Form Field Naming](#form-field-naming)
@@ -163,13 +164,47 @@ Represents an unexpected exception thrown while running the form action or loade
 - `schema`: required form schema
 - `actionFn`: a React Start server function, typically `createServerFn({ method: "POST" })`, that receives validated `data`
 - `defaultValues`: optional initial values
-- `id`: optional form identifier, required when several forms are loaded by the same page (see below)
+- `identity`: optional, tells which form a native submission targets when a page loads several forms (see below)
 - `formDataOptions`: optional parsing delimiters for nested keys
 - `returnedValueSanitizer`: optional function to normalize values stored in `formState`
 
-When a page loads several forms (in one route, or in a parent and a child route), give each one a distinct `id`.
-The action URL then carries it (`?_form=<id>`), and a native submission only runs the action of the targeted form.
-Without `id`, every form loader of the page handles any `POST` request.
+### Several forms on the same page
+
+Without JavaScript, a form posts to its route, and every form loader of the page (in that route or in its parent routes) reads the same request.
+Give each form an `identity` so that only the targeted form runs its action; the others stay `idle`.
+Without `identity`, a form loader handles any `POST` request.
+
+```ts
+import { fieldIdentity, searchParamIdentity } from "@tanstack-isomorphic-form/react";
+
+// Adds `?_form=sign-in` to the action URL: no change in the form markup.
+const signInForm = createIsomorphicForm({
+  identity: searchParamIdentity("sign-in"),
+  schema,
+  actionFn,
+});
+
+// Matches a field: render <input type="hidden" name="form" value="newsletter" /> in the form.
+const newsletterForm = createIsomorphicForm({
+  identity: fieldIdentity("form", "newsletter"),
+  schema,
+  actionFn,
+});
+
+// Any other strategy: `match` receives the form data, the request and its URL.
+const wizardForm = createIsomorphicForm({
+  identity: {
+    match: ({ request }) => request.headers.get("cookie")?.includes("wizard=1") ?? false,
+  },
+  schema,
+  actionFn,
+});
+```
+
+`identity.actionUrl` can transform the action URL, and `identity.match` may be asynchronous.
+The request body is read once and shared by every form loader of the page.
+
+Use the same strategy for every form of a page: after a native submission, the page URL keeps the search parameter of the submitted form, and a form that does not set its own action URL would post it again.
 
 ### `useIsomorphicForm(loaderData, options?)`
 

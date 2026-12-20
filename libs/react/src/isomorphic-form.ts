@@ -2,6 +2,7 @@ import type {
   FormAction,
   FormDataSchema,
   FormDataToObjectOptions,
+  FormIdentity,
   FormLoader,
   InferFormDataSchemaExtract,
   ValueSanitizer,
@@ -12,7 +13,7 @@ import {
   createFormLoader,
   jsonSchemaFromStandardSchema,
   jsonSchemaIncludesBinaryFile,
-  readSubmittedFormData,
+  readFormSubmission,
 } from "@tanstack-isomorphic-form/core";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
@@ -24,7 +25,7 @@ const submittedFormDataReader = createIsomorphicFn()
   .server(async () => {
     const { getRequest } = await import("@tanstack/react-start/server");
 
-    return readSubmittedFormData(getRequest());
+    return readFormSubmission(getRequest());
   })
   .client(() => undefined);
 
@@ -32,15 +33,15 @@ export const createIsomorphicForm = <
   const TSchema extends FormDataSchema,
   const TActionFn extends FormAction<TSchema>,
 >({
-  id,
+  identity,
   defaultValues,
   formDataOptions,
   actionFn,
   returnedValueSanitizer,
   schema,
 }: {
-  /** Distinguishes the forms loaded by the same page; see the README. */
-  id?: string | undefined;
+  /** Tells which form a native submission targets when a page loads several forms. */
+  identity?: FormIdentity | undefined;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   formDataOptions?: FormDataToObjectOptions | undefined;
   schema: TSchema;
@@ -58,7 +59,7 @@ export const createIsomorphicForm = <
       actionFn,
       defaultValues,
       formDataExtractor,
-      id,
+      identity,
       returnedValueSanitizer,
       schema,
       submittedFormDataReader,

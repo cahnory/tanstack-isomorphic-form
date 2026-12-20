@@ -15,9 +15,15 @@ export {
 export {
   createFormLoader,
   createSubmittedFormDataReader,
-  FORM_ID_SEARCH_PARAM,
-  readSubmittedFormData,
+  readFormSubmission,
 } from "./form-loader.ts";
+
+export {
+  fieldIdentity,
+  type FormIdentity,
+  type FormSubmission,
+  searchParamIdentity,
+} from "./form-identity.ts";
 
 export {
   type RedirectAfterActionReturn,

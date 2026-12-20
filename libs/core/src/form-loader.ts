@@ -1,5 +1,6 @@
 import { isRedirect, redirect } from "@tanstack/router-core";
 
+import type { FormIdentity, FormSubmission } from "./form-identity.ts";
 import type { FormState } from "./form-state.ts";
 
 import {
@@ -41,32 +42,16 @@ export type FormLoaderReturn<
   >;
 }>;
 
-type SubmittedFormData = FormData | undefined;
 type SubmittedFormDataReader<
-  TReturn extends SubmittedFormData | Promise<SubmittedFormData> =
-    | SubmittedFormData
-    | Promise<SubmittedFormData>,
+  TReturn extends FormSubmission | undefined | Promise<FormSubmission | undefined> =
+    | FormSubmission
+    | undefined
+    | Promise<FormSubmission | undefined>,
 > = () => TReturn;
-
-/** Search parameter identifying which form a native submission targets. */
-export const FORM_ID_SEARCH_PARAM = "_form";
-
-// The href only serves as a relative reference: the base origin is never exposed.
-const parseHref = (href: string) => new URL(href, "http://localhost");
-
-const getHrefFormId = (href: string) => parseHref(href).searchParams.get(FORM_ID_SEARCH_PARAM);
-
-const setHrefFormId = <THref extends string>(href: THref, id: string): THref => {
-  const url = parseHref(href);
-  url.searchParams.set(FORM_ID_SEARCH_PARAM, id);
-
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return `${url.pathname}${url.search}${url.hash}` as THref;
-};
 
 export const createFormLoader =
   <const TSchema extends FormDataSchema, const TActionFn extends FormAction<TSchema>>({
-    id,
+    identity,
     defaultValues,
     formDataExtractor,
     actionFn,
@@ -74,11 +59,8 @@ export const createFormLoader =
     schema,
     submittedFormDataReader,
   }: {
-    /**
-     * Identifies the form among the forms loaded by the same page. When set, the
-     * action URL carries it and only submissions targeting this form run its action.
-     */
-    id?: string | undefined;
+    /** Tells which form a native submission targets when a page loads several forms. */
+    identity?: FormIdentity | undefined;
     defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
     formDataExtractor: FormDataExtractor<TSchema>;
     schema: TSchema;
@@ -94,15 +76,39 @@ export const createFormLoader =
 
     return handleRouteLoad<TSchema, TActionFn, TActionUrl>({
       actionFn,
-      actionUrl: id === undefined ? publicHref : setHrefFormId(publicHref, id),
+      actionUrl: identity?.actionUrl
+        ? // The identity only decorates the current href, e.g. with a search parameter.
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          (identity.actionUrl(publicHref) as TActionUrl)
+        : publicHref,
       defaultValues: formOptions.defaultValues ?? defaultValues,
       formDataExtractor,
-      isSubmissionTarget: id === undefined || getHrefFormId(publicHref) === id,
+      identity,
       returnedValueSanitizer,
       schema,
       submittedFormDataReader,
     });
   };
+
+const readTargetedFormData = async (
+  submittedFormDataReader: SubmittedFormDataReader,
+  identity: FormIdentity | undefined,
+) => {
+  const submission = await submittedFormDataReader();
+
+  if (!submission) {
+    return undefined;
+  }
+
+  if (
+    identity &&
+    !(await identity.match({ ...submission, url: new URL(submission.request.url) }))
+  ) {
+    return undefined;
+  }
+
+  return submission.formData;
+};
 
 const handleRouteLoad = async <
   const TSchema extends FormDataSchema,
@@ -113,13 +119,13 @@ const handleRouteLoad = async <
   defaultValues,
   formDataExtractor,
   actionFn,
-  isSubmissionTarget,
+  identity,
   returnedValueSanitizer,
   schema,
   submittedFormDataReader,
 }: {
   actionUrl: TActionUrl;
-  isSubmissionTarget: boolean;
+  identity: FormIdentity | undefined;
   defaultValues?: InferFormDataSchemaExtract<TSchema> | undefined;
   formDataExtractor: FormDataExtractor<TSchema>;
   actionFn: TActionFn;
@@ -127,8 +133,7 @@ const handleRouteLoad = async <
   schema: TSchema;
   submittedFormDataReader: SubmittedFormDataReader;
 }): FormLoaderReturn<TSchema, TActionFn, TActionUrl> => {
-  // Another form of the page was submitted: leave the request body to its loader.
-  const formData = isSubmissionTarget ? await submittedFormDataReader() : undefined;
+  const formData = await readTargetedFormData(submittedFormDataReader, identity);
 
   if (!formData) {
     return {
@@ -184,27 +189,38 @@ const handleRouteLoad = async <
   }
 };
 
+// Every form loader of the page reads the same request: its body can only be consumed once.
+const formDataByRequest = new WeakMap<Request, Promise<FormData>>();
+
 /**
- * Reads the form data of a native form submission.
+ * Reads a native form submission from the request.
  *
- * Cross-site submissions are ignored so that another site cannot trigger the
- * action with the visitor's cookies (CSRF). Browsers that do not send
- * `Sec-Fetch-Site` fall back to their `SameSite` cookie protection.
+ * The form data is read once per request, so that several form loaders can
+ * inspect it. Cross-site submissions are ignored so that another site cannot
+ * trigger the action with the visitor's cookies (CSRF). Browsers that do not
+ * send `Sec-Fetch-Site` fall back to their `SameSite` cookie protection.
  */
-export const readSubmittedFormData = async (request: Request): Promise<FormData | undefined> => {
+export const readFormSubmission = async (request: Request): Promise<FormSubmission | undefined> => {
   if (request.method !== "POST" || request.headers.get("sec-fetch-site") === "cross-site") {
     return undefined;
   }
 
-  return request.formData();
+  let formData = formDataByRequest.get(request);
+
+  if (!formData) {
+    formData = request.formData();
+    formDataByRequest.set(request, formData);
+  }
+
+  return { formData: await formData, request };
 };
 
 export const createSubmittedFormDataReader = (
   getRequest: () => Request,
 ): {
-  server: SubmittedFormDataReader<Promise<FormData | undefined>>;
+  server: SubmittedFormDataReader<Promise<FormSubmission | undefined>>;
   client: SubmittedFormDataReader<undefined>;
 } => ({
   client: () => undefined,
-  server: async () => readSubmittedFormData(getRequest()),
+  server: async () => readFormSubmission(getRequest()),
 });
