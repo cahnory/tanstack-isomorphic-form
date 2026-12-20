@@ -26,7 +26,7 @@ export type ArrayJSONSchema = {
   prefixItems?: readonly JSONSchema[];
 };
 
-export type UnionJSONSchema = {
+type UnionJSONSchema = {
   type?: undefined;
   oneOf?: readonly JSONSchema[];
   anyOf?: readonly JSONSchema[];

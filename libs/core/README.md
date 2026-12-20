@@ -74,7 +74,7 @@ An `Error` subclass used to represent an unexpected exception raised while runni
 
 #### `FormAction<TSchema, TResult, TError, TRedirect>`
 
-The action function type. It receives validated schema output as `{ data }` and resolves to a success result, failure result, or either result with a redirect.
+The action function type. It receives the submitted values, once validated, as schema input in `{ data }` (validate them again in the action to apply the schema transforms) and resolves to a success result, failure result, or either result with a redirect.
 
 #### `InferFormActionResult<TActionFn>`
 

@@ -30,7 +30,12 @@ export type FormAction<
   TError = any,
   TRedirect extends RedirectOptions = any,
 > = (options: {
-  data: StandardSchemaV1.InferOutput<TSchema>;
+  /**
+   * The submitted values, once they passed the schema validation. They are the
+   * schema *input*: validate them again in the action (e.g. with the server
+   * function validator), which also applies the schema transforms.
+   */
+  data: StandardSchemaV1.InferInput<TSchema>;
 }) => Promise<FormActionResponseWithRedirection<TResult, TError, TRedirect>>;
 
 export class FormActionPanicError extends Error {
@@ -106,7 +111,9 @@ export const runFormAction = async <
     };
   }
 
-  const handlerResult = await actionFn({ data: validationResult.value });
+  // Passing the validated output would break schemas whose output is not a valid input
+  // (e.g. `z.stringbool()`), since the action validates its data again.
+  const handlerResult = await actionFn({ data: values });
 
   if (handlerResult.ok) {
     return {

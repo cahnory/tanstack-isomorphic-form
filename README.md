@@ -152,7 +152,7 @@ function CreateTodoPage() {
 ### Example Notes
 
 - `zod` is used here for schema authoring.
-- In a React Start app, `actionFn` should be a `createServerFn`.
+- In a React Start app, `actionFn` should be a `createServerFn`. It receives the submitted values once they passed the schema, as schema _input_: validate them again in the server function (`.validator(schema)`), which applies the schema transforms (e.g. `z.stringbool()`) and protects the server function, since it can also be called directly.
 - The same form works as a regular HTML form without JavaScript and as an enhanced form when JavaScript is available.
 - The React-specific hook shown here is package-specific, while the loader/action contract is intended to stay shared.
 

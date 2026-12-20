@@ -130,7 +130,7 @@ function CreateTodoPage() {
 ### Example Notes
 
 - `zod` is used for the schema authoring experience.
-- `actionFn` should be a `createServerFn` in a React Start app.
+- `actionFn` should be a `createServerFn` in a React Start app. It receives the submitted values once they passed the schema, as schema _input_: validate them again in the server function (`.validator(schema)`), which applies the schema transforms (e.g. `z.stringbool()`) and protects the server function, since it can also be called directly.
 - The same form works as a regular HTML form without JavaScript and as an enhanced form when JavaScript is available.
 - The schema contract is based on `StandardSchemaV1` plus `StandardJSONSchemaV1`.
 
@@ -162,7 +162,7 @@ Represents an unexpected exception thrown while running the form action or loade
 ### Options
 
 - `schema`: required form schema
-- `actionFn`: a React Start server function, typically `createServerFn({ method: "POST" })`, that receives validated `data`
+- `actionFn`: a React Start server function, typically `createServerFn({ method: "POST" })`, that receives the validated schema input as `data`
 - `defaultValues`: optional initial values
 - `identity`: optional, tells which form a native submission targets when a page loads several forms (see below)
 - `formDataOptions`: optional parsing delimiters for nested keys

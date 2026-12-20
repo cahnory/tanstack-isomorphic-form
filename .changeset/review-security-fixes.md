@@ -1,6 +1,6 @@
 ---
 "@tanstack-isomorphic-form/core": minor
-"@tanstack-isomorphic-form/react": minor
+"@tanstack-isomorphic-form/react": major
 ---
 
 Security and reliability fixes:
@@ -15,3 +15,4 @@ Security and reliability fixes:
 - Replace `RegExp.escape` with a local helper for older browsers.
 - React: no longer pull `@tanstack/react-start/server` into the client bundle, which prevented hydration.
 - React: allow submitting the form again after a completed submission.
+- **Breaking:** `actionFn` now receives the validated schema _input_ instead of its output. Passing the output broke server functions validating with the same schema whenever the output is not a valid input (e.g. `z.stringbool()`, `.transform()`).
