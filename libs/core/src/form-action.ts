@@ -70,12 +70,10 @@ export type InferFormActionError<THandler extends FormAction<any>> = Awaited<
   ? IError
   : undefined;
 
-export type ValueSanitizer<TSchema extends FormDataSchema> = <
-  const Input extends InferFormDataSchemaExtract<TSchema>,
-  const Output extends InferFormDataSchemaExtract<TSchema>,
->(
-  values: Input,
-) => Output;
+/** Normalizes the values kept in the form state, e.g. to drop a password. */
+export type ValueSanitizer<TSchema extends FormDataSchema> = (
+  values: InferFormDataSchemaExtract<TSchema>,
+) => InferFormDataSchemaExtract<TSchema>;
 
 export const runFormAction = async <
   const TSchema extends FormDataSchema,

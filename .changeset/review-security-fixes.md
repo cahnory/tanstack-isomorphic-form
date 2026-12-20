@@ -20,3 +20,4 @@ Security and reliability fixes:
 - React: errors thrown by `onSuccess`/`onError` are no longer reported as a failed submission.
 - Type `File` fields as `File` in the extracted form values.
 - Declare the supported Node.js versions (`>=20`, for the global `File`).
+- Make `returnedValueSanitizer` implementable: its type no longer requires returning a caller-chosen generic type.
