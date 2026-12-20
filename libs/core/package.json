@@ -1,6 +1,6 @@
 {
   "name": "@tanstack-isomorphic-form/core",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Core primitives for isomorphic form loading, form-data extraction, and actions in TanStack Start.",
   "keywords": [
     "form",
