@@ -131,9 +131,7 @@ export const runFormAction = async <
   };
 };
 
-export type RedirectAfterActionReturn<
-  T extends (RedirectOptions & FormActionResponse) | RedirectOptions,
-> = {
+export type RedirectAfterActionReturn<T> = {
   redirect: Omit<T, "ok" | "result" | "error">;
 } & {
   ok: T extends { ok: infer IOk } ? IOk : true;
