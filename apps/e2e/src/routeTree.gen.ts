@@ -8,14 +8,15 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as MultiRouteImport } from './routes/multi'
-import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as TodosRouteImport } from './routes/todos'
-import { Route as UploadRouteImport } from './routes/upload'
-import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as MultiContactRouteImport } from './routes/multi/contact'
+import { Route as rootRouteImport } from './routes/__root.tsx'
+import { Route as IndexRouteImport } from './routes/index.tsx'
+import { Route as MultiRouteImport } from './routes/multi.tsx'
+import { Route as SignInRouteImport } from './routes/sign-in.tsx'
+import { Route as TodosRouteImport } from './routes/todos.tsx'
+import { Route as UploadRouteImport } from './routes/upload.tsx'
+import { Route as WelcomeRouteImport } from './routes/welcome.tsx'
+import { Route as ItemsItemIdRouteImport } from './routes/items/$itemId.tsx'
+import { Route as MultiContactRouteImport } from './routes/multi/contact.tsx'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,6 +48,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ItemsItemIdRoute = ItemsItemIdRouteImport.update({
+  id: '/items/$itemId',
+  path: '/items/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MultiContactRoute = MultiContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
   '/welcome': typeof WelcomeRoute
+  '/items/$itemId': typeof ItemsItemIdRoute
   '/multi/contact': typeof MultiContactRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
   '/welcome': typeof WelcomeRoute
+  '/items/$itemId': typeof ItemsItemIdRoute
   '/multi/contact': typeof MultiContactRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
   '/welcome': typeof WelcomeRoute
+  '/items/$itemId': typeof ItemsItemIdRoute
   '/multi/contact': typeof MultiContactRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/upload'
     | '/welcome'
+    | '/items/$itemId'
     | '/multi/contact'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/upload'
     | '/welcome'
+    | '/items/$itemId'
     | '/multi/contact'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/todos'
     | '/upload'
     | '/welcome'
+    | '/items/$itemId'
     | '/multi/contact'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   TodosRoute: typeof TodosRoute
   UploadRoute: typeof UploadRoute
   WelcomeRoute: typeof WelcomeRoute
+  ItemsItemIdRoute: typeof ItemsItemIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/items/$itemId': {
+      id: '/items/$itemId'
+      path: '/items/$itemId'
+      fullPath: '/items/$itemId'
+      preLoaderRoute: typeof ItemsItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/multi/contact': {
       id: '/multi/contact'
       path: '/contact'
@@ -191,6 +211,7 @@ const rootRouteChildren: RootRouteChildren = {
   TodosRoute: TodosRoute,
   UploadRoute: UploadRoute,
   WelcomeRoute: WelcomeRoute,
+  ItemsItemIdRoute: ItemsItemIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
