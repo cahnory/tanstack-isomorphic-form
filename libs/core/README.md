@@ -68,6 +68,10 @@ Builds a successful or failed action result that also redirects. It preserves an
 return redirectAfterAction({ to: "/todos" });
 ```
 
+Without JavaScript, the form loader answers the submission with a `303 See Other` redirect by
+default, so the browser loads the destination with a GET and reloading it does not submit the
+form again. Pass `statusCode` to use another status.
+
 #### `FormActionPanicError`
 
 An `Error` subclass used to represent an unexpected exception raised while running the form action or loader flow.

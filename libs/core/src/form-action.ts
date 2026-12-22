@@ -148,6 +148,14 @@ type RedirectAfterAction = {
   ): RedirectAfterActionReturn<TRedirect & FormActionResponse<TResult, TError>>;
 };
 
+/**
+ * Builds a form action response that redirects after completion, keeping an optional
+ * `ok`, `result` or `error` and moving the router options into `redirect`.
+ *
+ * The form loader answers a native submission with a `303 See Other` by default, so the
+ * browser loads the destination with a GET (Post/Redirect/GET) instead of submitting the
+ * form again to it. An explicit `statusCode` is kept.
+ */
 export const redirectAfterAction: RedirectAfterAction = <
   const TOptions extends RedirectOptions | (RedirectOptions & FormActionResponse),
 >(

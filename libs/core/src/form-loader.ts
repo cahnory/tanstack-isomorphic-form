@@ -1,4 +1,4 @@
-import { isRedirect, redirect } from "@tanstack/router-core";
+import { isRedirect, type RedirectOptions, redirect } from "@tanstack/router-core";
 
 import type { FormIdentity, FormSubmission } from "./form-identity.ts";
 import type { FormState } from "./form-state.ts";
@@ -158,7 +158,12 @@ const handleRouteLoad = async <
     });
 
     if (actionResult.redirect) {
-      throw redirect(actionResult.redirect);
+      // Post/Redirect/GET: without JavaScript the browser must follow with a GET, while the
+      // router default (307) would POST the submission again to the destination.
+      throw redirect({
+        ...actionResult.redirect,
+        statusCode: redirectStatusCode(actionResult.redirect),
+      });
     }
 
     return {
@@ -224,3 +229,14 @@ export const createSubmittedFormDataReader = (
   client: () => undefined,
   server: async () => readFormSubmission(getRequest()),
 });
+
+/** The explicit status of an action redirect, or 303 See Other. */
+const redirectStatusCode = (options: unknown): number => {
+  if (typeof options === "object" && options !== null) {
+    const { code, statusCode }: Pick<RedirectOptions, "code" | "statusCode"> = options;
+
+    return statusCode || code || 303;
+  }
+
+  return 303;
+};

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
 import { Route as MultiRouteImport } from './routes/multi.tsx'
+import { Route as RedirectStatusRouteImport } from './routes/redirect-status.tsx'
 import { Route as SignInRouteImport } from './routes/sign-in.tsx'
 import { Route as TodosRouteImport } from './routes/todos.tsx'
 import { Route as UploadRouteImport } from './routes/upload.tsx'
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const MultiRoute = MultiRouteImport.update({
   id: '/multi',
   path: '/multi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedirectStatusRoute = RedirectStatusRouteImport.update({
+  id: '/redirect-status',
+  path: '/redirect-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -62,6 +68,7 @@ const MultiContactRoute = MultiContactRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/multi': typeof MultiRouteWithChildren
+  '/redirect-status': typeof RedirectStatusRoute
   '/sign-in': typeof SignInRoute
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/multi': typeof MultiRouteWithChildren
+  '/redirect-status': typeof RedirectStatusRoute
   '/sign-in': typeof SignInRoute
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/multi': typeof MultiRouteWithChildren
+  '/redirect-status': typeof RedirectStatusRoute
   '/sign-in': typeof SignInRoute
   '/todos': typeof TodosRoute
   '/upload': typeof UploadRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/multi'
+    | '/redirect-status'
     | '/sign-in'
     | '/todos'
     | '/upload'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/multi'
+    | '/redirect-status'
     | '/sign-in'
     | '/todos'
     | '/upload'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/multi'
+    | '/redirect-status'
     | '/sign-in'
     | '/todos'
     | '/upload'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MultiRoute: typeof MultiRouteWithChildren
+  RedirectStatusRoute: typeof RedirectStatusRoute
   SignInRoute: typeof SignInRoute
   TodosRoute: typeof TodosRoute
   UploadRoute: typeof UploadRoute
@@ -147,6 +160,13 @@ declare module '@tanstack/react-router' {
       path: '/multi'
       fullPath: '/multi'
       preLoaderRoute: typeof MultiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redirect-status': {
+      id: '/redirect-status'
+      path: '/redirect-status'
+      fullPath: '/redirect-status'
+      preLoaderRoute: typeof RedirectStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -207,6 +227,7 @@ const MultiRouteWithChildren = MultiRoute._addFileChildren(MultiRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MultiRoute: MultiRouteWithChildren,
+  RedirectStatusRoute: RedirectStatusRoute,
   SignInRoute: SignInRoute,
   TodosRoute: TodosRoute,
   UploadRoute: UploadRoute,
