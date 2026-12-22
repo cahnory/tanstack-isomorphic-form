@@ -20,3 +20,10 @@ redirectAfterAction({ params: { itemId: "1" }, to: "/items/$itemId" });
 
 // @ts-expect-error The route does not exist.
 redirectAfterAction({ to: "/missing" });
+
+// An explicit status code is accepted alongside typed params.
+export const redirectWithStatus = redirectAfterAction({
+  params: { itemId: 1 },
+  statusCode: 302,
+  to: "/items/$itemId",
+});

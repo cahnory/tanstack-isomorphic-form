@@ -156,6 +156,10 @@ app's globally registered TanStack Router.
 return redirectAfterAction({ to: "/todos" });
 ```
 
+Without JavaScript, the form loader answers the submission with a `303 See Other` redirect by
+default, so the browser loads the destination with a GET and reloading it does not submit the
+form again. Pass `statusCode` to use another status.
+
 ### `FormActionPanicError`
 
 Represents an unexpected exception thrown while running the form action or loader flow.
