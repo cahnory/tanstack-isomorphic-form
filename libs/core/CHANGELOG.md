@@ -1,5 +1,11 @@
 # @tanstack-isomorphic-form/core
 
+## 2.0.2
+
+### Patch Changes
+
+- ccc5352: Redirect with `303 See Other` by default when a form action returns a redirect. The router default, `307`, made a browser without JavaScript submit the form again to the destination. Following Post/Redirect/GET, the destination is now loaded with a GET and reloading it does not resubmit. An explicit `statusCode` is kept.
+
 ## 2.0.1
 
 ### Patch Changes
