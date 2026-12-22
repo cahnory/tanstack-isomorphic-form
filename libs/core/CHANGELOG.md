@@ -1,5 +1,11 @@
 # @tanstack-isomorphic-form/core
 
+## 2.0.1
+
+### Patch Changes
+
+- c0fd485: Fix React `redirectAfterAction` for routes with typed params, such as ids parsed to numbers. Its options are no longer constrained to the router's default `RedirectOptions`, which only accept string params and made the result collapse to a generic type that server functions rejected. `ValidateRedirectOptions` alone now checks the destination against the registered router. `RedirectAfterActionReturn` no longer constrains its type parameter.
+
 ## 2.0.0
 
 ### Major Changes
