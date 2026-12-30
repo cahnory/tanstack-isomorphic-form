@@ -27,3 +27,18 @@ export const redirectWithStatus = redirectAfterAction({
   statusCode: 302,
   to: "/items/$itemId",
 });
+
+// A plain href is accepted as is, as with the router's own `redirect({ href })`.
+export const redirectToHref = createServerFn({ method: "POST" }).handler(async () =>
+  redirectAfterAction({ href: "https://example.com/done" }),
+);
+
+export const redirectToHrefWithError = redirectAfterAction({
+  error: "Not saved",
+  href: "/welcome?saved=0",
+  ok: false,
+  statusCode: 302,
+});
+
+// @ts-expect-error A route given alongside an href is still validated.
+redirectAfterAction({ href: "/welcome", to: "/missing" });

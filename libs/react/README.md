@@ -156,6 +156,13 @@ app's globally registered TanStack Router.
 return redirectAfterAction({ to: "/todos" });
 ```
 
+A plain `href`, such as an external URL, is also accepted. As with the router's own
+`redirect({ href })`, it is not checked against your routes:
+
+```ts
+return redirectAfterAction({ href: "https://example.com/thanks" });
+```
+
 Without JavaScript, the form loader answers the submission with a `303 See Other` redirect by
 default, so the browser loads the destination with a GET and reloading it does not submit the
 form again. Pass `statusCode` to use another status.

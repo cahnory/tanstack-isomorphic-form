@@ -10,15 +10,22 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 // An empty status lets the form loader pick the redirect status.
-const redirectSchema = z.object({ statusCode: z.coerce.number().int().optional() });
+const redirectSchema = z.object({
+  href: z.string().optional(),
+  statusCode: z.coerce.number().int().optional(),
+});
 
 const redirectAction = createServerFn({ method: "POST", strict: { input: false } })
   .validator(formActionValidator(redirectSchema))
-  .handler(async ({ data }) =>
-    data.statusCode === undefined
+  .handler(async ({ data }) => {
+    if (data.href !== undefined) {
+      return redirectAfterAction({ href: data.href });
+    }
+
+    return data.statusCode === undefined
       ? redirectAfterAction({ to: "/welcome" })
-      : redirectAfterAction({ statusCode: data.statusCode, to: "/welcome" }),
-  );
+      : redirectAfterAction({ statusCode: data.statusCode, to: "/welcome" });
+  });
 
 const redirectForm = createIsomorphicForm({ actionFn: redirectAction, schema: redirectSchema });
 
