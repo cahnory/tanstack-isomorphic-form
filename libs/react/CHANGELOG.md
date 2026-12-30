@@ -1,5 +1,12 @@
 # @tanstack-isomorphic-form/react
 
+## 2.0.4
+
+### Patch Changes
+
+- d22ff17: Accept a plain `href` in `redirectAfterAction`, as the router's own `redirect({ href })` does.
+- @tanstack-isomorphic-form/core@2.0.4
+
 ## 2.0.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tanstack-isomorphic-form/react",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "React bindings for progressively enhanced isomorphic forms in TanStack Start.",
   "keywords": [
     "form",
