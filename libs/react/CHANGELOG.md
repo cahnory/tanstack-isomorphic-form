@@ -1,5 +1,12 @@
 # @tanstack-isomorphic-form/react
 
+## 2.0.3
+
+### Patch Changes
+
+- 84ccc0f: Name the encoding type `encType` in `formProps`, the name React expects for the `<form>` attribute. Spreading `formProps` no longer triggers React's invalid DOM property warning for `enctype`.
+- @tanstack-isomorphic-form/core@2.0.3
+
 ## 2.0.2
 
 ### Patch Changes
