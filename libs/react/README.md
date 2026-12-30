@@ -144,7 +144,7 @@ Creates a form definition and returns:
 - `loader`: reads the request, runs validation and the action on `POST`, and returns a typed form state
 - `useIsomorphicForm`: turns loader data into `formProps` and reactive `formState`
 
-When the schema contains a binary file field, `formProps` automatically sets `enctype` to `multipart/form-data`; other forms use `application/x-www-form-urlencoded`.
+When the schema contains a binary file field, `formProps` automatically sets `encType` to `multipart/form-data`; other forms use `application/x-www-form-urlencoded`.
 
 ### `redirectAfterAction(options)`
 
