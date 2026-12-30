@@ -30,7 +30,7 @@ type IsomorphicFormHookReturn<
 > = {
   formProps: {
     action: TActionUrl;
-    enctype?: IsomorphicFormHookEnctype | undefined;
+    encType?: IsomorphicFormHookEnctype | undefined;
     method: "post";
     onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
   };
@@ -196,7 +196,7 @@ const useIsomorphicForm = <
   return {
     formProps: {
       action: actionUrl,
-      enctype,
+      encType: enctype,
       method: "post",
       onSubmit,
     },
