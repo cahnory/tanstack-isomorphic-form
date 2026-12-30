@@ -25,6 +25,13 @@ test.describe("redirect after a native submission", () => {
     expect(response.status()).toBe(307);
     expect(response.headers().location).toMatch(/\/welcome$/u);
   });
+
+  test("follows a plain href", async ({ request }) => {
+    const response = await submit(request, { href: "/welcome?from=href" });
+
+    expect(response.status()).toBe(303);
+    expect(response.headers().location).toMatch(/\/welcome\?from=href$/u);
+  });
 });
 
 test("the destination is not submitted again", async ({ page, open }) => {
